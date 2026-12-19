@@ -2,16 +2,19 @@ import "@/localization";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ThemeProvider, useTheme } from "@/design-system/theme";
 import { SessionProvider, useSession } from "@/features/auth/SessionProvider";
+import { useTerms } from "@/stores/terms";
 
 function RootNavigator() {
   const { session, loading } = useSession();
   const { colors } = useTheme();
-  if (loading) {
+  const { ready, accepted, load } = useTerms();
+  useEffect(() => { void load(); }, [load]);
+  if (loading || !ready) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background }}>
         <ActivityIndicator color={colors.primary} />
@@ -20,11 +23,23 @@ function RootNavigator() {
   }
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!!session}>
+      <Stack.Protected guard={!!session && !accepted}>
+        <Stack.Screen name="onboarding" />
+      </Stack.Protected>
+      <Stack.Protected guard={!!session && accepted}>
         <Stack.Screen name="(app)" />
         <Stack.Screen name="join" options={{ presentation: "modal" }} />
+        <Stack.Screen name="scan" options={{ presentation: "fullScreenModal" }} />
         <Stack.Screen name="listing/[id]" />
         <Stack.Screen name="listing/edit" options={{ presentation: "modal" }} />
+        <Stack.Screen name="chat/[id]" />
+        <Stack.Screen name="order/new" options={{ presentation: "modal" }} />
+        <Stack.Screen name="orders" />
+        <Stack.Screen name="rate" options={{ presentation: "modal" }} />
+        <Stack.Screen name="report" options={{ presentation: "modal" }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!!session}>
+        <Stack.Screen name="terms" options={{ presentation: "modal" }} />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)" />

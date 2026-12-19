@@ -36,8 +36,9 @@ export default function ExploreScreen() {
   return (
     <FlatList
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
+      contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3, gap: spacing.lg, flexGrow: 1 }}
       data={items}
+      contentInsetAdjustmentBehavior="automatic"
       keyExtractor={(l) => l.id}
       keyboardShouldPersistTaps="handled"
       onEndReachedThreshold={0.5}
@@ -46,8 +47,8 @@ export default function ExploreScreen() {
       refreshing={feed.isRefetching && !feed.isFetchingNextPage}
       ListHeaderComponent={
         <View style={{ gap: spacing.sm, paddingBottom: spacing.sm }}>
-          <Text variant="caption" secondary>{t("communities.active")}</Text>
-          <Text variant="title">{membership.community.name}</Text>
+          <Text variant="footnote" secondary style={{ textTransform: "uppercase", letterSpacing: 0.5 }}>{t("communities.active")}</Text>
+          <Text variant="largeTitle" accessibilityRole="header">{membership.community.name}</Text>
           <TextField label={t("catalog.searchPlaceholder")} value={text} onChangeText={setText} returnKeyType="search" autoCorrect={false} />
           <ChipRow>
             <Chip label={t("catalog.today")} selected={today} onPress={() => setToday((v) => !v)} />

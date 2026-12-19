@@ -4,9 +4,9 @@ Una función no está terminada porque "se ve bien": está terminada cuando sus 
 
 | Nivel | Herramienta | Dónde | Qué cubre | Estado |
 |---|---|---|---|---|
-| Base de datos / RLS | vitest + PGlite | `supabase/tests` | Aislamiento entre comunidades, privilegios, invitaciones, revocación, auditoría, perfiles | ✅ 28 pruebas |
-| Dominio | vitest | `packages/domain` | Estados y roles de membresía, parseo de errores | ✅ 4 |
-| Validación | vitest | `packages/validation` | Códigos, email, OTP, contratos de respuesta | ✅ 5 |
+| Base de datos / RLS | vitest + PGlite | `supabase/tests` | Aislamiento entre comunidades, privilegios, invitaciones, revocación, auditoría, perfiles | ✅ 86 pruebas |
+| Dominio | vitest | `packages/domain` | Estados y roles de membresía, parseo de errores | ✅ 13 |
+| Validación | vitest | `packages/validation` | Códigos, email, OTP, contratos de respuesta | ✅ 13 |
 | Tokens de diseño | vitest | `packages/design-tokens` | Contraste WCAG AA de textos en tema claro y oscuro | ✅ 2 |
 | App (lógica) | vitest | `apps/mobile/src/**/*.test.ts` | Repositorio, mapeo de errores, almacenamiento seguro fragmentado | ✅ 10 |
 | App (componentes) | React Native Testing Library | `apps/mobile` | Formularios y estados vacíos/error | ⬜ F1 |
@@ -15,7 +15,9 @@ Una función no está terminada porque "se ve bien": está terminada cuando sus 
 | Contra Supabase real | la misma suite SQL | CI/staging | Paridad con PGlite | ⬜ F1 |
 
 ## Cobertura actual
-Total: 49 → 90 pruebas automáticas (BD 58 · dominio 9 · validación 11 · diseño 2 · app 10; suma real de la última ejecución). La BD del catálogo se prueba en `supabase/tests/rls/catalog.rls.test.ts`.
+Total: 124 pruebas automáticas (BD 86 · dominio 13 · validación 13 · diseño 2 · app 10; suma real de la última ejecución). La BD se prueba en `supabase/tests/rls/` (`core`, `catalog`, `orders_chat`, `moderation`).
+
+No verificado aún: la app en dispositivo con las pantallas de chat/pedidos/reportes, Realtime contra Supabase real, cámara/QR, y las migraciones 0003/0004 en el proyecto remoto.
 
 ## Comandos
 ```bash

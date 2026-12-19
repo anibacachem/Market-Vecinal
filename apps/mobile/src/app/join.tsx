@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { formatInviteCode, inviteCodeSchema } from "@nuva/validation";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -15,10 +15,11 @@ type Form = z.input<typeof schema>;
 
 export default function JoinCommunityScreen() {
   const { t } = useTranslation();
+  const { code: codeParam } = useLocalSearchParams<{ code?: string }>();
   const redeem = useRedeemInvite();
   const setActive = useActiveCommunity((s) => s.setActive);
   const [outcome, setOutcome] = useState<"pending" | "active" | null>(null);
-  const { control, handleSubmit, formState: { errors } } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { code: "" } });
+  const { control, handleSubmit, formState: { errors } } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { code: codeParam ? formatInviteCode(codeParam) : "" } });
 
   const onSubmit = handleSubmit(({ code }) => {
     redeem.mutate(code, {
@@ -61,6 +62,7 @@ export default function JoinCommunityScreen() {
         )}
       />
       <Button label={t("join.submit")} onPress={onSubmit} loading={redeem.isPending} />
+      <Button label={t("qr.scan")} variant="tinted" onPress={() => router.push("/scan")} />
       <Button label={t("common.cancel")} variant="ghost" onPress={() => router.back()} />
     </Screen>
   );

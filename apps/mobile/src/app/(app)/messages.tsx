@@ -1,11 +1,67 @@
+import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { EmptyState, Screen } from "@/design-system/components";
+import { ActivityIndicator, FlatList, View } from "react-native";
+import { Avatar, Badge, Button, EmptyState, PressableScale, Text } from "@/design-system/components";
+import { useTheme } from "@/design-system/theme";
+import { useInbox } from "@/features/chat/hooks";
 
-export default function Screen_messages() {
+function timeLabel(iso: string): string {
+  const d = new Date(iso);
+  const now = new Date();
+  return d.toDateString() === now.toDateString()
+    ? d.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString("es-CL", { day: "numeric", month: "short" });
+}
+
+export default function MessagesScreen() {
   const { t } = useTranslation();
+  const { colors, spacing } = useTheme();
+  const { data = [], isLoading, isError, refetch, isRefetching } = useInbox();
   return (
-    <Screen>
-      <EmptyState title={t("placeholders.soon")} body={t("placeholders.messages")} />
-    </Screen>
+    <FlatList
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3, gap: spacing.sm, flexGrow: 1 }}
+      contentInsetAdjustmentBehavior="automatic"
+      data={data}
+      keyExtractor={(c) => c.id}
+      onRefresh={() => void refetch()}
+      refreshing={isRefetching}
+      ListHeaderComponent={<Text variant="largeTitle" accessibilityRole="header" style={{ marginBottom: spacing.sm }}>{t("chat.inboxTitle")}</Text>}
+      renderItem={({ item }) => {
+        const preview = item.last_kind === "system" ? t(`chat.system.${item.last_body}`, { defaultValue: "" }) : (item.last_body ?? "");
+        return (
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={`${item.counterpart_name}, ${item.listing_title}. ${preview}`}
+            onPress={() => router.push({ pathname: "/chat/[id]", params: { id: item.id } })}
+            scaleTo={0.98}
+            style={{ flexDirection: "row", gap: spacing.md, padding: spacing.md, borderRadius: 20, backgroundColor: colors.surface, alignItems: "center" }}
+          >
+            <Avatar name={item.counterpart_name} size={48} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", gap: spacing.sm }}>
+                <Text variant="headline" numberOfLines={1} style={{ flex: 1 }}>{item.counterpart_name || t("catalog.neighbor")}</Text>
+                <Text variant="footnote" secondary>{timeLabel(item.last_message_at)}</Text>
+              </View>
+              <Text variant="subhead" secondary numberOfLines={1}>{item.listing_title}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+                <Text variant="subhead" numberOfLines={1} style={{ flex: 1, fontWeight: item.unread > 0 ? "600" : "400" }}>{preview}</Text>
+                {item.unread > 0 ? (
+                  <View accessibilityLabel={`${item.unread}`} style={{ minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
+                    <Text variant="caption" style={{ color: colors.onPrimary, fontWeight: "700" }}>{item.unread}</Text>
+                  </View>
+                ) : null}
+              </View>
+              {item.open_order_status ? <Badge label={t(`orders.status.${item.open_order_status}`)} tone="info" /> : null}
+            </View>
+          </PressableScale>
+        );
+      }}
+      ListEmptyComponent={
+        isLoading ? <ActivityIndicator /> :
+        isError ? <EmptyState title={t("catalog.loadError")} body=""><Button label={t("common.retry")} onPress={() => void refetch()} /></EmptyState> :
+        <EmptyState title={t("chat.inboxEmptyTitle")} body={t("chat.inboxEmptyBody")} />
+      }
+    />
   );
 }

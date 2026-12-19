@@ -29,7 +29,13 @@
       "expo-secure-store",
       "expo-localization",
       "expo-font",
-      "expo-image"
+      "expo-image",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Nuva usa la cámara solo para escanear el QR de invitación de tu comunidad."
+        }
+      ]
     ]
   }
 }

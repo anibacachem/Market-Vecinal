@@ -31,3 +31,4 @@ export const displayNameSchema = z
 
 export * from "./communities";
 export * from "./listings";
+export * from "./chat";

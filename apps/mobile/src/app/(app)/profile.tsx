@@ -2,8 +2,10 @@ import { displayNameSchema } from "@nuva/validation";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Alert } from "react-native";
-import { Badge, Button, Card, EmptyState, Screen, Text, TextField } from "@/design-system/components";
+import { ActivityIndicator, Alert, View } from "react-native";
+import { Avatar, Button, Row, Screen, Section, Text, TextField } from "@/design-system/components";
+import { useTheme } from "@/design-system/theme";
+import { useRatingSummary } from "@/features/chat/hooks";
 import { signOut } from "@/features/auth/api";
 import { useSession } from "@/features/auth/SessionProvider";
 import { useMyProfile, useUpdateName } from "@/features/catalog/hooks";
@@ -12,7 +14,9 @@ import { useLeaveCommunity, useMemberships } from "@/features/communities/hooks"
 
 export default function ProfileScreen() {
   const { t } = useTranslation();
+  const { colors, spacing } = useTheme();
   const { session } = useSession();
+  const { data: rating } = useRatingSummary(session?.user.id ?? "");
   const { data, isLoading, isError, refetch } = useMemberships();
   const { data: profile } = useMyProfile();
   const updateName = useUpdateName();
@@ -48,28 +52,46 @@ export default function ProfileScreen() {
     ]);
 
   return (
-    <Screen>
-      <Text variant="title">{t("tabs.profile")}</Text>
-      <Text secondary>{session?.user.email}</Text>
+    <Screen title={t("tabs.profile")}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+        <Avatar name={profile?.display_name ?? session?.user.email ?? "?"} size={56} />
+        <View style={{ flex: 1 }}>
+          <Text variant="headline">{profile?.display_name || t("catalog.neighbor")}</Text>
+          <Text variant="subhead" secondary numberOfLines={1}>{session?.user.email}</Text>
+          {rating && rating.total > 0 ? <Text variant="footnote" secondary>{t("rating.summary", { avg: Number(rating.average).toFixed(1), count: rating.total })}</Text> : null}
+        </View>
+      </View>
 
       <TextField label={t("account.name")} value={name} onChangeText={setName} placeholder={t("account.namePlaceholder")} error={nameError ?? undefined} maxLength={60} />
-      <Button label={t("account.save")} variant="ghost" onPress={saveName} loading={updateName.isPending} />
+      <Button label={t("account.save")} variant="tinted" onPress={saveName} loading={updateName.isPending} />
 
-      <Text variant="subtitle">{t("communities.mine")}</Text>
-      {isLoading ? <ActivityIndicator /> : null}
-      {isError ? <Button label={t("common.retry")} variant="ghost" onPress={() => void refetch()} /> : null}
-      {!isLoading && !isError && visible.length === 0 ? <EmptyState title={t("communities.empty")} body={t("join.subtitle")} /> : null}
-      {visible.map((m) => (
-        <Card key={m.id}>
-          <Text variant="subtitle">{m.community?.name}</Text>
-          <Badge label={m.status === "active" ? t("communities.statusActive") : t("communities.statusPending")} tone={m.status === "active" ? "success" : "warning"} />
-          <Button label={t("account.leave")} variant="ghost" onPress={() => confirmLeave(m.community!.id)} />
-        </Card>
-      ))}
-      <Button label={t("communities.emptyCta")} onPress={() => router.push("/join")} />
-      <Button label={t("account.myListings")} variant="ghost" onPress={() => router.push("/publish")} />
-      <Button label={t("auth.signOut")} variant="ghost" onPress={() => void signOut()} />
-      <Button label={t("account.deleteTitle")} variant="ghost" onPress={confirmDelete} loading={deleting} />
+      <Section title={t("communities.mine")}>
+        {isLoading ? <View style={{ padding: spacing.lg }}><ActivityIndicator /></View> : null}
+        {isError ? <Row label={t("common.retry")} onPress={() => void refetch()} /> : null}
+        {!isLoading && !isError && visible.length === 0 ? <Row label={t("communities.empty")} detail={t("join.subtitle")} /> : null}
+        {visible.map((m) => (
+          <Row
+            key={m.id}
+            label={m.community?.name ?? ""}
+            detail={m.status === "active" ? t("communities.statusActive") : t("communities.statusPending")}
+            right={<Text variant="subhead" style={{ color: colors.error }}>{t("account.leave")}</Text>}
+            onPress={() => confirmLeave(m.community!.id)}
+          />
+        ))}
+        <Row label={t("communities.emptyCta")} last onPress={() => router.push("/join")} />
+      </Section>
+
+      <Section>
+        <Row label={t("profileMenu.orders")} onPress={() => router.push("/orders")} />
+        <Row label={t("profileMenu.listings")} onPress={() => router.push("/publish")} />
+        <Row label={t("profileMenu.terms")} last onPress={() => router.push("/terms")} />
+      </Section>
+
+      <Section title={t("profileMenu.account")}>
+        <Row label={t("auth.signOut")} onPress={() => void signOut()} />
+        <Row label={t("account.deleteTitle")} destructive last onPress={confirmDelete} />
+      </Section>
+      {deleting ? <ActivityIndicator /> : null}
     </Screen>
   );
 }

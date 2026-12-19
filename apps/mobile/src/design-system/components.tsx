@@ -1,101 +1,206 @@
-import type { ReactNode } from "react";
+import * as Haptics from "expo-haptics";
+import { BlurView } from "expo-blur";
+import { useRef, type ReactNode } from "react";
 import {
-  ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text as RNText, TextInput, View,
-  type TextInputProps, type TextProps,
+  ActivityIndicator, Animated, Platform, Pressable, ScrollView, Switch, Text as RNText, TextInput, View,
+  type PressableProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "./theme";
 
-export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
-  const { colors, spacing } = useTheme();
-  const insets = useSafeAreaInsets();
-  const style = { flexGrow: 1, padding: spacing.lg, paddingTop: spacing.lg + insets.top * 0, gap: spacing.lg };
-  return scroll ? (
-    <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={style} keyboardShouldPersistTaps="handled">
-      {children}
-    </ScrollView>
-  ) : (
-    <View style={[{ flex: 1, backgroundColor: colors.background }, style]}>{children}</View>
-  );
-}
+/* ───────────── Tipografía ───────────── */
+type Variant = "largeTitle" | "display" | "title" | "title2" | "subtitle" | "headline" | "body" | "callout" | "subhead" | "footnote" | "caption";
+const ALIAS: Record<Variant, "largeTitle" | "title" | "title2" | "headline" | "body" | "callout" | "subhead" | "footnote" | "caption"> = {
+  largeTitle: "largeTitle", display: "largeTitle", title: "title", title2: "title2", subtitle: "headline", headline: "headline",
+  body: "body", callout: "callout", subhead: "subhead", footnote: "footnote", caption: "caption",
+};
 
-type Variant = "display" | "title" | "subtitle" | "body" | "caption";
 export function Text({ variant = "body", secondary, style, ...rest }: TextProps & { variant?: Variant; secondary?: boolean }) {
-  const { colors, typography } = useTheme();
-  const weight = variant === "display" || variant === "title" ? "700" : variant === "subtitle" ? "600" : "400";
+  const { colors, textStyles } = useTheme();
+  const s = textStyles[ALIAS[variant]];
   return (
     <RNText
       {...rest}
-      style={[{ color: secondary ? colors.textSecondary : colors.textPrimary, fontSize: typography.sizes[variant], fontWeight: weight }, style]}
+      maxFontSizeMultiplier={1.6}
+      style={[
+        { color: secondary ? colors.textSecondary : colors.textPrimary, fontSize: s.size, lineHeight: s.lineHeight, fontWeight: s.weight, letterSpacing: s.tracking },
+        style,
+      ]}
     />
   );
 }
 
-export function Button({
-  label, onPress, loading, disabled, variant = "primary",
-}: { label: string; onPress: () => void; loading?: boolean; disabled?: boolean; variant?: "primary" | "ghost" }) {
-  const { colors, radii, spacing } = useTheme();
-  const off = disabled || loading;
-  const primary = variant === "primary";
+/* ───────────── Pulsación: respuesta inmediata + resorte sin rebote ───────────── */
+type HapticKind = "light" | "success" | "warning" | undefined;
+function fire(kind: HapticKind) {
+  if (!kind || Platform.OS === "web") return;
+  if (kind === "light") void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  else void Haptics.notificationAsync(kind === "success" ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
+}
+/** Háptico para momentos que lo merecen (confirmar, guardar, error). */
+export const haptic = fire;
+
+export function PressableScale({
+  children, onPress, style, scaleTo = 0.97, haptic: kind, disabled, ...rest
+}: Omit<PressableProps, "style" | "children"> & { children: ReactNode; style?: StyleProp<ViewStyle>; scaleTo?: number; haptic?: HapticKind }) {
+  const { reduceMotion } = useTheme();
+  const scale = useRef(new Animated.Value(1)).current;
+  const to = (v: number) =>
+    // Críticamente amortiguado: damping = 2·√(stiffness·masa) → sin overshoot, parte del valor actual (interrumpible).
+    Animated.spring(scale, { toValue: v, stiffness: 420, damping: 41, mass: 1, useNativeDriver: true }).start();
   return (
     <Pressable
+      {...rest}
+      disabled={disabled}
+      onPressIn={(e) => { if (!reduceMotion) to(scaleTo); rest.onPressIn?.(e); }}
+      onPressOut={(e) => { if (!reduceMotion) to(1); rest.onPressOut?.(e); }}
+      onPress={(e) => { fire(kind); onPress?.(e); }}
+      hitSlop={rest.hitSlop ?? 6}
+    >
+      <Animated.View style={[style, { transform: [{ scale }] }]}>{children}</Animated.View>
+    </Pressable>
+  );
+}
+
+/* ───────────── Pantalla ───────────── */
+export function Screen({ children, scroll = true, title }: { children: ReactNode; scroll?: boolean; title?: string }) {
+  const { colors, spacing } = useTheme();
+  const style = { flexGrow: 1, padding: spacing.lg, paddingBottom: spacing.xxl * 2, gap: spacing.lg };
+  const body = (
+    <>
+      {title ? <Text variant="largeTitle" accessibilityRole="header">{title}</Text> : null}
+      {children}
+    </>
+  );
+  return scroll ? (
+    <ScrollView
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={style}
+      contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+    >
+      {body}
+    </ScrollView>
+  ) : (
+    <View style={[{ flex: 1, backgroundColor: colors.background }, style]}>{body}</View>
+  );
+}
+
+/* ───────────── Botones ───────────── */
+export function Button({
+  label, onPress, loading, disabled, variant = "primary", haptic: kind,
+}: { label: string; onPress: () => void; loading?: boolean; disabled?: boolean; variant?: "primary" | "ghost" | "tinted" | "destructive"; haptic?: HapticKind }) {
+  const { colors, radii, spacing, textStyles } = useTheme();
+  const off = disabled || loading;
+  const bg = variant === "primary" ? colors.primary : variant === "tinted" ? colors.primarySoft : variant === "destructive" ? colors.fill : "transparent";
+  const fg = variant === "primary" ? colors.onPrimary : variant === "destructive" ? colors.error : colors.primary;
+  return (
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: !!off, busy: !!loading }}
       onPress={onPress}
       disabled={off}
-      style={({ pressed }) => [
-        styles.button,
-        {
-          minHeight: 48, borderRadius: radii.md, paddingHorizontal: spacing.xl,
-          backgroundColor: primary ? (pressed ? colors.primaryPressed : colors.primary) : "transparent",
-          opacity: off ? 0.5 : 1,
-        },
-      ]}
+      haptic={kind}
+      style={{ minHeight: 50, borderRadius: radii.lg, paddingHorizontal: spacing.xl, backgroundColor: bg, opacity: off ? 0.45 : 1, alignItems: "center", justifyContent: "center" }}
     >
       {loading ? (
-        <ActivityIndicator color={primary ? colors.onPrimary : colors.primary} />
+        <ActivityIndicator color={fg} />
       ) : (
-        <RNText style={{ color: primary ? colors.onPrimary : colors.primary, fontSize: 16, fontWeight: "600" }}>{label}</RNText>
+        <RNText maxFontSizeMultiplier={1.4} style={{ color: fg, fontSize: textStyles.headline.size, fontWeight: "600", letterSpacing: textStyles.headline.tracking }}>{label}</RNText>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
-export function TextField({ label, error, ...rest }: TextInputProps & { label: string; error?: string }) {
-  const { colors, radii, spacing } = useTheme();
+/* ───────────── Campos ───────────── */
+export function TextField({ label, error, style, ...rest }: TextInputProps & { label: string; error?: string }) {
+  const { colors, radii, spacing, textStyles } = useTheme();
   return (
     <View style={{ gap: spacing.xs }}>
-      <Text variant="caption" secondary>{label}</Text>
+      <Text variant="footnote" secondary style={{ marginLeft: spacing.xs }}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colors.textSecondary}
+        selectionColor={colors.primary}
         {...rest}
-        style={{
-          minHeight: 48, borderRadius: radii.md, borderWidth: 1, paddingHorizontal: spacing.md,
-          borderColor: error ? colors.error : colors.border, backgroundColor: colors.surface,
-          color: colors.textPrimary, fontSize: 16,
-        }}
+        style={[
+          {
+            minHeight: 50, borderRadius: radii.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
+            backgroundColor: colors.surface, color: colors.textPrimary, fontSize: textStyles.body.size,
+            borderWidth: error ? 1.5 : 0, borderColor: error ? colors.error : "transparent",
+          },
+          style,
+        ]}
       />
-      {error ? <Text variant="caption" style={{ color: colors.error }} accessibilityRole="alert">{error}</Text> : null}
+      {error ? <Text variant="footnote" style={{ color: colors.error, marginLeft: spacing.xs }} accessibilityRole="alert">{error}</Text> : null}
     </View>
   );
 }
 
-export function Card({ children }: { children: ReactNode }) {
+/* ───────────── Superficies ───────────── */
+export function Card({ children, onPress }: { children: ReactNode; onPress?: () => void }) {
+  const { colors, radii, spacing, isDark } = useTheme();
+  const style: ViewStyle = {
+    backgroundColor: colors.surface, borderRadius: radii.xl, padding: spacing.lg, gap: spacing.sm,
+    ...(isDark ? {} : { shadowColor: "#3B2A1D", shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 }),
+  };
+  return onPress ? <PressableScale onPress={onPress} accessibilityRole="button" style={style}>{children}</PressableScale> : <View style={style}>{children}</View>;
+}
+
+/** Sección agrupada estilo iOS ("inset grouped"): filas con separador fino dentro de una tarjeta redondeada. */
+export function Section({ title, footer, children }: { title?: string; footer?: string; children: ReactNode }) {
   const { colors, radii, spacing } = useTheme();
   return (
-    <View style={{ backgroundColor: colors.surface, borderRadius: radii.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.lg, gap: spacing.sm }}>
-      {children}
+    <View style={{ gap: spacing.sm }}>
+      {title ? <Text variant="footnote" secondary style={{ marginLeft: spacing.lg, textTransform: "uppercase", letterSpacing: 0.4 }}>{title}</Text> : null}
+      <View style={{ backgroundColor: colors.surface, borderRadius: radii.lg, overflow: "hidden" }}>{children}</View>
+      {footer ? <Text variant="footnote" secondary style={{ marginHorizontal: spacing.lg }}>{footer}</Text> : null}
     </View>
   );
 }
 
-export function Badge({ label, tone }: { label: string; tone: "success" | "warning" }) {
+export function Row({ label, detail, onPress, destructive, last, right }: { label: string; detail?: string; onPress?: () => void; destructive?: boolean; last?: boolean; right?: ReactNode }) {
+  const { colors, spacing } = useTheme();
+  const content = (
+    <View style={{ minHeight: 52, paddingHorizontal: spacing.lg, flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+      <View style={{ flex: 1, paddingVertical: spacing.md }}>
+        <Text style={{ color: destructive ? colors.error : colors.textPrimary }}>{label}</Text>
+        {detail ? <Text variant="subhead" secondary>{detail}</Text> : null}
+      </View>
+      {right}
+      {last ? null : <View style={{ position: "absolute", left: spacing.lg, right: 0, bottom: 0, height: 0.5, backgroundColor: colors.separator }} />}
+    </View>
+  );
+  return onPress ? (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => ({ backgroundColor: pressed ? colors.fill : "transparent" })}>{content}</Pressable>
+  ) : content;
+}
+
+/** Barra translúcida (material): el contenido se desplaza por debajo. Sólida si el usuario pide reducir transparencia. */
+export function GlassBackground({ style }: { style?: StyleProp<ViewStyle> }) {
+  const { colors, reduceTransparency, isDark } = useTheme();
+  if (reduceTransparency) return <View style={[{ flex: 1, backgroundColor: colors.glassSolid }, style]} />;
+  return (
+    <BlurView intensity={70} tint={isDark ? "systemChromeMaterialDark" : "systemChromeMaterialLight"} style={[{ flex: 1, backgroundColor: colors.glass }, style]} />
+  );
+}
+
+export function Badge({ label, tone }: { label: string; tone: "success" | "warning" | "error" | "info" }) {
   const { colors, radii, spacing } = useTheme();
   return (
-    <View style={{ alignSelf: "flex-start", borderRadius: radii.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, backgroundColor: colors.primarySoft }}>
-      <Text variant="caption" style={{ color: colors[tone], fontWeight: "600" }}>{label}</Text>
+    <View style={{ alignSelf: "flex-start", borderRadius: radii.pill, paddingHorizontal: spacing.md, paddingVertical: 3, backgroundColor: colors.fill }}>
+      <Text variant="caption" style={{ color: colors[tone], fontWeight: "700" }}>{label}</Text>
+    </View>
+  );
+}
+
+export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
+  const { colors } = useTheme();
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() ?? "").join("") || "·";
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no" style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }}>
+      <RNText style={{ color: colors.primary, fontWeight: "700", fontSize: size * 0.38 }}>{initials}</RNText>
     </View>
   );
 }
@@ -103,31 +208,29 @@ export function Badge({ label, tone }: { label: string; tone: "success" | "warni
 export function EmptyState({ title, body, children }: { title: string; body: string; children?: ReactNode }) {
   const { spacing } = useTheme();
   return (
-    <View style={{ alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xxl }}>
-      <Text variant="subtitle" style={{ textAlign: "center" }}>{title}</Text>
-      <Text secondary style={{ textAlign: "center" }}>{body}</Text>
-      {children}
+    <View style={{ alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xxl, paddingHorizontal: spacing.lg }}>
+      <Text variant="title2" style={{ textAlign: "center" }}>{title}</Text>
+      {body ? <Text secondary style={{ textAlign: "center" }}>{body}</Text> : null}
+      {children ? <View style={{ marginTop: spacing.md, alignSelf: "stretch" }}>{children}</View> : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({ button: { alignItems: "center", justifyContent: "center" } });
-
+/* ───────────── Filtros ───────────── */
 export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
   const { colors, radii, spacing } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: !!selected }}
       onPress={onPress}
-      style={{
-        minHeight: 40, justifyContent: "center", paddingHorizontal: spacing.lg, borderRadius: radii.pill, borderWidth: 1,
-        borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.primarySoft : colors.surface,
-      }}
+      haptic="light"
+      scaleTo={0.94}
+      style={{ minHeight: 38, justifyContent: "center", paddingHorizontal: spacing.lg, borderRadius: radii.pill, backgroundColor: selected ? colors.primary : colors.fill }}
     >
-      <RNText style={{ color: selected ? colors.primary : colors.textPrimary, fontWeight: selected ? "700" : "500" }}>{label}</RNText>
-    </Pressable>
+      <Text variant="subhead" style={{ color: selected ? colors.onPrimary : colors.textPrimary, fontWeight: selected ? "700" : "500" }}>{label}</Text>
+    </PressableScale>
   );
 }
 
@@ -145,12 +248,41 @@ export function SwitchRow({ label, value, onValueChange }: { label: string; valu
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
       <Text style={{ flex: 1 }}>{label}</Text>
-      <Switch
-        accessibilityLabel={label}
-        value={value}
-        onValueChange={onValueChange}
-        trackColor={{ true: colors.primary, false: colors.border }}
-      />
+      <Switch accessibilityLabel={label} value={value} onValueChange={(v) => { fire("light"); onValueChange(v); }} trackColor={{ true: colors.primary, false: colors.fill }} />
     </View>
+  );
+}
+
+/* ───────────── Barra de navegación propia (translúcida) ───────────── */
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+export function NavBar({ title, subtitle, right, onBack }: { title: string; subtitle?: string; right?: ReactNode; onBack?: () => void }) {
+  const { colors, spacing } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ paddingTop: insets.top, borderBottomWidth: 0.5, borderBottomColor: colors.separator }}>
+      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><GlassBackground /></View>
+      <View style={{ minHeight: 52, flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.sm, gap: spacing.xs }}>
+        <PressableScale accessibilityRole="button" accessibilityLabel="Volver" onPress={onBack ?? (() => router.back())} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+          <Ionicons name="chevron-back" size={28} color={colors.primary} />
+        </PressableScale>
+        <View style={{ flex: 1 }}>
+          <Text variant="headline" numberOfLines={1} accessibilityRole="header">{title}</Text>
+          {subtitle ? <Text variant="footnote" secondary numberOfLines={1}>{subtitle}</Text> : null}
+        </View>
+        {right}
+      </View>
+    </View>
+  );
+}
+
+export function IconButton({ name, label, onPress }: { name: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <PressableScale accessibilityRole="button" accessibilityLabel={label} onPress={onPress} scaleTo={0.88} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+      <Ionicons name={name} size={24} color={colors.primary} />
+    </PressableScale>
   );
 }

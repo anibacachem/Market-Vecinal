@@ -1,5 +1,17 @@
 # Changelog
 
+## [Fase 2 — chat, pedidos y moderación] 2026-12-19
+### Añadido
+- Rediseño estilo Apple: tokens tipográficos, barra de pestañas translúcida, listas agrupadas, resortes críticamente amortiguados, hápticos puntuales, respeto de «reducir movimiento/transparencia».
+- Migración 0003: conversaciones, mensajes (con Realtime), pedidos/reservas con estados, calificaciones y bloqueos.
+- Migración 0004: reportes, evidencia, acciones de moderación y ocultamiento por bloqueo.
+- Pantallas: bandeja de mensajes, chat, pedir/reservar, mis pedidos, calificar, reportar/bloquear, onboarding, términos (texto de trabajo), escáner QR, perfil rediseñado.
+- Dominio de pedidos (`packages/domain/src/order.ts`) y validación de chat.
+- 34 pruebas nuevas de BD (aislamiento, flujo completo, stock, bloqueos, reportes, permisos).
+### Notas
+- Un pedido solicitado o un contacto NO cuenta como venta: solo `completed`.
+- El estado «reservado» se fusionó en `accepted` (ver ADR 0002).
+
 ## [Unreleased] — 2026-12-19
 ### Fase 1 (catálogo) — añadido
 - Migración 0002: categorías (13), publicaciones (producto, comida, servicio, regalo, intercambio), fotos (bucket privado `listing-media`), favoritos, búsqueda en español con paginación por cursor, "Disponible hoy", renovación/expiración, eliminación de cuenta.

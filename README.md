@@ -4,10 +4,13 @@ App iOS/Android (React Native + Expo + Supabase) para que los residentes de un e
 
 > Contexto del producto: [`CLAUDE.md`](CLAUDE.md) · Estudio de mercado (pitch): [`docs/product/ESTUDIO_Y_ANALISIS.md`](docs/product/ESTUDIO_Y_ANALISIS.md) · Funciones: [`docs/product/FUNCIONES.md`](docs/product/FUNCIONES.md) · Decisiones: [`docs/product/DECISIONES.md`](docs/product/DECISIONES.md)
 
-## Estado (2026-12-19) — Fase 1 en curso (catálogo)
-Hecho y **verificado con pruebas automáticas**: catálogo completo en base de datos (categorías, publicaciones de todos los tipos, fotos en bucket privado, favoritos, búsqueda en español con acentos/typos y paginación, "Disponible hoy", eliminación de cuenta) con **30 pruebas de aislamiento nuevas** (58 en total sobre Postgres local); reglas de dominio y validación del formulario por categoría (20 tests); app con Explorar, detalle, favoritos, publicar/editar con fotos, "Mis publicaciones" y perfil con eliminación de cuenta. Typecheck limpio, bundles iOS y Android generados, `expo-doctor` 20/20.
+## Estado (2026-12-19) — Fase 2 (chat, pedidos, moderación) escrita y probada en BD
+Hecho y **verificado con pruebas automáticas** (124 en total: BD 86 · dominio 13 · validación 13 · diseño 2 · app 10; typecheck limpio; bundles iOS y Android generados; `expo-doctor` 20/20):
+- Catálogo completo (Fase 1) y rediseño visual estilo Apple (barra translúcida, listas agrupadas, animaciones suaves, accesibilidad).
+- **Base de datos**: conversaciones y mensajes con Realtime, pedidos/reservas con estados y stock, calificaciones, bloqueos, reportes y acciones de moderación, todo con RLS y 58 pruebas nuevas de aislamiento y permisos.
+- **App**: bandeja de mensajes, chat, pedir/reservar, mis pedidos, calificar, reportar/bloquear, onboarding + términos, escáner QR y perfil rediseñado.
 
-**Sin verificar todavía:** el catálogo **no se ha visto corriendo en simulador/dispositivo** ni contra un proyecto Supabase real; la subida de fotos y la eliminación de metadatos EXIF necesitan prueba en dispositivo. **No implementado aún en F1:** Sign in with Apple/Google, escaneo de QR, onboarding y términos.
+**Sin verificar todavía:** las pantallas nuevas **no se han visto en un dispositivo**; las migraciones 0003 y 0004 **aún no están aplicadas** en el proyecto Supabase remoto; Realtime, cámara/QR y subida de fotos requieren prueba real. El texto de términos es de trabajo. **No implementado:** panel de moderación para líderes (admin web), Sign in with Apple/Google, notificaciones push, SMTP propio.
 
 ## Estado — Fase 0: fundaciones
 Hecho y **verificado** (se puede reproducir con los comandos de abajo):
