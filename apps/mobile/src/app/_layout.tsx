@@ -23,6 +23,8 @@ function RootNavigator() {
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="(app)" />
         <Stack.Screen name="join" options={{ presentation: "modal" }} />
+        <Stack.Screen name="listing/[id]" />
+        <Stack.Screen name="listing/edit" options={{ presentation: "modal" }} />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="(auth)" />

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import {
-  ActivityIndicator, Pressable, ScrollView, StyleSheet, Text as RNText, TextInput, View,
+  ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text as RNText, TextInput, View,
   type TextInputProps, type TextProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -112,3 +112,45 @@ export function EmptyState({ title, body, children }: { title: string; body: str
 }
 
 const styles = StyleSheet.create({ button: { alignItems: "center", justifyContent: "center" } });
+
+export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
+  const { colors, radii, spacing } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: !!selected }}
+      onPress={onPress}
+      style={{
+        minHeight: 40, justifyContent: "center", paddingHorizontal: spacing.lg, borderRadius: radii.pill, borderWidth: 1,
+        borderColor: selected ? colors.primary : colors.border, backgroundColor: selected ? colors.primarySoft : colors.surface,
+      }}
+    >
+      <RNText style={{ color: selected ? colors.primary : colors.textPrimary, fontWeight: selected ? "700" : "500" }}>{label}</RNText>
+    </Pressable>
+  );
+}
+
+export function ChipRow({ children }: { children: ReactNode }) {
+  const { spacing } = useTheme();
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.xs }}>
+      {children}
+    </ScrollView>
+  );
+}
+
+export function SwitchRow({ label, value, onValueChange }: { label: string; value: boolean; onValueChange: (v: boolean) => void }) {
+  const { colors, spacing } = useTheme();
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+      <Text style={{ flex: 1 }}>{label}</Text>
+      <Switch
+        accessibilityLabel={label}
+        value={value}
+        onValueChange={onValueChange}
+        trackColor={{ true: colors.primary, false: colors.border }}
+      />
+    </View>
+  );
+}

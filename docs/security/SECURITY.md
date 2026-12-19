@@ -24,7 +24,23 @@ Leyenda: ✅ permitido · ❌ denegado · 🔒 solo vía función del servidor �
 
 Las restricciones críticas (aislamiento, escalada de privilegios, invitaciones, revocación, lectura de tablas internas) están cubiertas por pruebas en `supabase/tests/rls/core.rls.test.ts`; no todas las celdas tienen prueba individual todavía.
 
-Las reglas de fases siguientes (publicaciones, chat, pedidos, reportes) se añaden a esta matriz al implementarse, con sus pruebas.
+### Catálogo (implementado en 0002)
+
+| Acción | Anónimo | Fuera de la comunidad / revocado | `member` activo (ajeno) | Autor | `leader` / `admin` |
+|---|---|---|---|---|---|
+| Ver publicaciones activas y vigentes | ❌ | ❌ | ✅ | ✅ | ✅ |
+| Ver borradores / pausadas / vencidas | ❌ | ❌ | ❌ | ✅ | ✅ (no borradores) |
+| Crear borrador | ❌ | ❌ | ✅ (solo a su nombre y en su comunidad) | ✅ | ✅ |
+| Editar contenido | ❌ | ❌ | ❌ | ✅ (con membresía activa) | ❌ |
+| Cambiar estado / fechas / comunidad / autor | ❌ | ❌ | ❌ | 🔒 solo estado vía función | 🔒 |
+| Fotos: leer / subir / borrar | ❌ | ❌ | leer | ✅ | leer |
+| Buscar en una comunidad | ❌ | ❌ (`forbidden`) | ✅ | ✅ | ✅ |
+| Favoritos | ❌ | ❌ | solo propios | solo propios | solo propios |
+| `expire_listings` | ❌ | ❌ | ❌ | ❌ | solo `service_role` |
+
+Cubierto por 30 pruebas en `supabase/tests/rls/catalog.rls.test.ts`.
+
+Las reglas de fases siguientes (chat, pedidos, reportes) se añaden a esta matriz al implementarse, con sus pruebas.
 
 ## 2. Modelo de amenazas inicial (STRIDE resumido)
 

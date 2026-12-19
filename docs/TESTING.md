@@ -14,6 +14,9 @@ Una función no está terminada porque "se ve bien": está terminada cuando sus 
 | Accesibilidad | manual + VoiceOver/TalkBack | dispositivos reales | WCAG 2.2 AA | ⬜ F5 |
 | Contra Supabase real | la misma suite SQL | CI/staging | Paridad con PGlite | ⬜ F1 |
 
+## Cobertura actual
+Total: 49 → 90 pruebas automáticas (BD 58 · dominio 9 · validación 11 · diseño 2 · app 10; suma real de la última ejecución). La BD del catálogo se prueba en `supabase/tests/rls/catalog.rls.test.ts`.
+
 ## Comandos
 ```bash
 pnpm test           # todo

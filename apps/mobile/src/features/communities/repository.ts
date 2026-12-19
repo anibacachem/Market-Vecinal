@@ -13,7 +13,7 @@ export class BackendFailure extends Error {
 export async function listMyMemberships(): Promise<MembershipRow[]> {
   const { data, error } = await supabase
     .from("memberships")
-    .select("id, role, status, community:communities(id, name, type, city)")
+    .select("id, role, status, community:communities(id, name, type, city, currency)")
     .order("created_at", { ascending: false });
   if (error) throw new BackendFailure(parseBackendError(error.message) ?? "unknown");
   return z.array(membershipRowSchema).parse(data);

@@ -1,29 +1,72 @@
 import { router } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator } from "react-native";
-import { Button, EmptyState, Screen, Text } from "@/design-system/components";
+import { ActivityIndicator, FlatList, View } from "react-native";
+import { Button, Chip, ChipRow, EmptyState, Text, TextField } from "@/design-system/components";
+import { useTheme } from "@/design-system/theme";
+import { ListingCard } from "@/features/catalog/components";
+import { useCategories, useDebounced, useFeed } from "@/features/catalog/hooks";
 import { useActiveMembership } from "@/features/communities/useActiveMembership";
 
 export default function ExploreScreen() {
   const { t } = useTranslation();
-  const { membership, isLoading } = useActiveMembership();
+  const { colors, spacing } = useTheme();
+  const { membership, isLoading: loadingMembership } = useActiveMembership();
+  const [text, setText] = useState("");
+  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [today, setToday] = useState(false);
+  const query = useDebounced(text);
+  const { data: categories = [] } = useCategories();
+  const feed = useFeed({ query, categoryId, availableToday: today });
+  const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
+  const filtering = query !== "" || categoryId !== null || today;
 
-  if (isLoading) return <Screen><ActivityIndicator /></Screen>;
+  if (loadingMembership) return <View style={{ flex: 1, justifyContent: "center", backgroundColor: colors.background }}><ActivityIndicator /></View>;
 
   if (!membership?.community) {
     return (
-      <Screen>
+      <View style={{ flex: 1, padding: spacing.lg, backgroundColor: colors.background, justifyContent: "center" }}>
         <EmptyState title={t("communities.empty")} body={t("join.subtitle")}>
           <Button label={t("communities.emptyCta")} onPress={() => router.push("/join")} />
         </EmptyState>
-      </Screen>
+      </View>
     );
   }
+
   return (
-    <Screen>
-      <Text variant="caption" secondary>{t("communities.active")}</Text>
-      <Text variant="title">{membership.community.name}</Text>
-      <EmptyState title={t("placeholders.soon")} body={t("placeholders.explore")} />
-    </Screen>
+    <FlatList
+      style={{ backgroundColor: colors.background }}
+      contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
+      data={items}
+      keyExtractor={(l) => l.id}
+      keyboardShouldPersistTaps="handled"
+      onEndReachedThreshold={0.5}
+      onEndReached={() => { if (feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage(); }}
+      onRefresh={() => void feed.refetch()}
+      refreshing={feed.isRefetching && !feed.isFetchingNextPage}
+      ListHeaderComponent={
+        <View style={{ gap: spacing.sm, paddingBottom: spacing.sm }}>
+          <Text variant="caption" secondary>{t("communities.active")}</Text>
+          <Text variant="title">{membership.community.name}</Text>
+          <TextField label={t("catalog.searchPlaceholder")} value={text} onChangeText={setText} returnKeyType="search" autoCorrect={false} />
+          <ChipRow>
+            <Chip label={t("catalog.today")} selected={today} onPress={() => setToday((v) => !v)} />
+            <Chip label={t("catalog.allCategories")} selected={categoryId === null} onPress={() => setCategoryId(null)} />
+            {categories.map((c) => (
+              <Chip key={c.id} label={c.name} selected={categoryId === c.id} onPress={() => setCategoryId(categoryId === c.id ? null : c.id)} />
+            ))}
+          </ChipRow>
+        </View>
+      }
+      renderItem={({ item }) => <ListingCard listing={item} onPress={() => router.push({ pathname: "/listing/[id]", params: { id: item.id } })} />}
+      ListEmptyComponent={
+        feed.isLoading ? <ActivityIndicator /> :
+        feed.isError ? <EmptyState title={t("catalog.loadError")} body=""><Button label={t("common.retry")} onPress={() => void feed.refetch()} /></EmptyState> :
+        <EmptyState title={filtering ? t("catalog.emptySearchTitle") : t("catalog.emptyFeedTitle")} body={filtering ? t("catalog.emptySearchBody") : t("catalog.emptyFeedBody")}>
+          {!filtering ? <Button label={t("mine.create")} onPress={() => router.push("/listing/edit")} /> : null}
+        </EmptyState>
+      }
+      ListFooterComponent={feed.isFetchingNextPage ? <ActivityIndicator /> : undefined}
+    />
   );
 }

@@ -52,11 +52,22 @@ erDiagram
 ## Estados de membresía
 `pending → active | rejected`, `active → suspended | revoked | expired`, `suspended → active | revoked`, `expired → pending | active`. Solo `active` da acceso a datos (RLS). `rejected`, `revoked` y `suspended` no pueden reingresar con código; requieren decisión humana.
 
+## Tablas implementadas (0002 — catálogo)
+`categories` (globales, 13 sembradas; tipo producto/comida/servicio) + `category_translations` (es-CL, en) · `listings` (por comunidad; precio como entero + moneda tomada de la comunidad; atributos variables en JSONB ≤ 4 KB; búsqueda `search_tsv`) · `listing_media` (máx. 8 fotos; ruta `comunidad/publicación/archivo`) · `favorites` · bucket privado `listing-media` (5 MB; JPEG/PNG/WebP) con políticas por carpeta de comunidad.
+
+Funciones nuevas: `publish_listing` (exige foto salvo servicios; comida exige ingredientes + declaración de alérgenos), `set_listing_status`, `renew_listing`, `set_available_today`, `expire_listings` (solo `service_role`), `search_listings` (acentos, plurales y typos; filtros; orden `recent`/`price_asc`; paginación por cursor), `delete_my_account`.
+
+Reglas: el autor solo escribe columnas de contenido; estado, fechas, comunidad y autor cambian únicamente por funciones. Stock 0 ⇒ `out_of_stock`; reponer ⇒ `active`. Publicaciones duran 30 días (renovables).
+
+**Nota de seguridad (Supabase):** las funciones nuevas en `public` reciben EXECUTE para `anon`/`authenticated` por defecto; las que son solo del servidor se revocan explícitamente (lo detectó una prueba con `expire_listings`).
+
+**Pendiente:** al eliminar la cuenta se borran las filas, pero los archivos de Storage del usuario deben limpiarse con una tarea del servidor (Edge Function) — aún no implementada.
+
 ## Convenciones (todas las tablas)
 UUID como clave · `timestamptz` en UTC · dinero como **entero en unidades menores + moneda ISO 4217** (nunca float) · FKs y checks · índices por (comunidad, estado, fecha) · `search_path` fijo en funciones `SECURITY DEFINER` · RLS activa en todas las tablas · privilegios mínimos (`revoke all` y `grant` explícito) · JSONB solo para atributos variables justificados · borrado lógico solo cuando se justifique.
 
 ## Planificado
-- **F1:** `categories`, `category_translations`, `listings`, `listing_media`, `listing_availability`, `favorites`; búsqueda con FTS + `pg_trgm` (config `spanish` + `unaccent`).
+- **F1 (hecho, ver arriba):** catálogo, fotos, favoritos y búsqueda. `listing_availability` (disponibilidad programada) pasa a F2.
 - **F2:** `stores`, `community_units` (privadas), enlaces compartibles.
 - **F3:** `orders` (estados solicitado→aceptado→reservado→entregado→confirmado), `ratings`, `conversations`, `conversation_participants`, `messages`, `notifications`, `notification_preferences`, `device_tokens`.
 - **F4:** `wanted_posts`, `wanted_responses`, `reports`, `moderation_actions`, `user_blocks`.

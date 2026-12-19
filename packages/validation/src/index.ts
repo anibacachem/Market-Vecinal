@@ -30,3 +30,4 @@ export const displayNameSchema = z
   .max(60, "Máximo 60 caracteres");
 
 export * from "./communities";
+export * from "./listings";

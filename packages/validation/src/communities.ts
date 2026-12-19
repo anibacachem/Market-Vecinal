@@ -25,6 +25,7 @@ export const membershipRowSchema = z.object({
       name: z.string(),
       type: z.string(),
       city: z.string().nullable(),
+      currency: z.string(),
     })
     .nullable(),
 });

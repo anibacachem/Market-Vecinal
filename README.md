@@ -4,7 +4,12 @@ App iOS/Android (React Native + Expo + Supabase) para que los residentes de un e
 
 > Contexto del producto: [`CLAUDE.md`](CLAUDE.md) · Estudio de mercado (pitch): [`docs/product/ESTUDIO_Y_ANALISIS.md`](docs/product/ESTUDIO_Y_ANALISIS.md) · Funciones: [`docs/product/FUNCIONES.md`](docs/product/FUNCIONES.md) · Decisiones: [`docs/product/DECISIONES.md`](docs/product/DECISIONES.md)
 
-## Estado (2026-12-19) — Fase 0: fundaciones
+## Estado (2026-12-19) — Fase 1 en curso (catálogo)
+Hecho y **verificado con pruebas automáticas**: catálogo completo en base de datos (categorías, publicaciones de todos los tipos, fotos en bucket privado, favoritos, búsqueda en español con acentos/typos y paginación, "Disponible hoy", eliminación de cuenta) con **30 pruebas de aislamiento nuevas** (58 en total sobre Postgres local); reglas de dominio y validación del formulario por categoría (20 tests); app con Explorar, detalle, favoritos, publicar/editar con fotos, "Mis publicaciones" y perfil con eliminación de cuenta. Typecheck limpio, bundles iOS y Android generados, `expo-doctor` 20/20.
+
+**Sin verificar todavía:** el catálogo **no se ha visto corriendo en simulador/dispositivo** ni contra un proyecto Supabase real; la subida de fotos y la eliminación de metadatos EXIF necesitan prueba en dispositivo. **No implementado aún en F1:** Sign in with Apple/Google, escaneo de QR, onboarding y términos.
+
+## Estado — Fase 0: fundaciones
 Hecho y **verificado** (se puede reproducir con los comandos de abajo):
 - Esquema de base de datos del núcleo (comunidades, membresías, invitaciones, auditoría) con RLS y funciones RPC.
 - 28 pruebas de aislamiento/permisos sobre Postgres local (PGlite): entre ellas, que un usuario de una comunidad no ve datos de otra, que no puede escribir membresías ni auto-promoverse, que los códigos de invitación caducan/se agotan/se bloquean tras 5 fallos.
