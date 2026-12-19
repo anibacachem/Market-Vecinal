@@ -1,0 +1,13 @@
+{
+  "name": "nuva",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.30.1",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "test:db": "pnpm --filter @nuva/db-tests test",
+    "lint": "pnpm -r --if-present lint"
+  }
+}
