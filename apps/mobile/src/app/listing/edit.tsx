@@ -107,6 +107,8 @@ export default function ListingEditScreen() {
   };
   const onInvalid = () => { if (!categoryId) setCategoryError(true); };
 
+  const headerOptions = useMemo(() => ({ headerShown: true, title: id ? t("listingForm.editTitle") : t("listingForm.newTitle") }), [id, t]);
+
   if (id && loadingExisting) return <Screen><ActivityIndicator /></Screen>;
   const field = (name: keyof ListingFormInput, label: string, extra: object = {}) => (
     <Controller control={control} name={name as any} render={({ field: f }) => (
@@ -117,7 +119,7 @@ export default function ListingEditScreen() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ headerShown: true, title: id ? t("listingForm.editTitle") : t("listingForm.newTitle") }} />
+      <Stack.Screen options={headerOptions} />
       <Text variant="subtitle">{t("listingForm.category")}</Text>
       <ChipRow>
         {categories.map((c) => <Chip key={c.id} label={c.name} selected={categoryId === c.id} onPress={() => { setCategoryId(c.id); setCategoryError(false); }} />)}

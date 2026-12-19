@@ -1,6 +1,7 @@
 import { isAvailable, isAvailableToday } from "@nuva/domain";
 import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, View, useWindowDimensions } from "react-native";
 import { Badge, Button, Card, EmptyState, Screen, Text } from "@/design-system/components";
@@ -35,6 +36,11 @@ export default function ListingDetailScreen() {
   const { session } = useSession();
   const price = usePriceLabel();
   const { data: l, isLoading, isError } = useListing(id);
+  // Estable entre renders: opciones nuevas en cada render provocan un bucle infinito en el header.
+  const headerOptions = useMemo(
+    () => ({ headerShown: true, title: l?.title ?? "", headerRight: l ? () => <FavoriteButton listing={l} /> : undefined }),
+    [l],
+  );
 
   if (isLoading) return <Screen><ActivityIndicator /></Screen>;
   if (isError || !l) return <Screen><EmptyState title={t("catalog.loadError")} body="" /></Screen>;
@@ -46,7 +52,7 @@ export default function ListingDetailScreen() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: l.title, headerShown: true, headerRight: () => <FavoriteButton listing={l} /> }} />
+      <Stack.Screen options={headerOptions} />
       <Gallery paths={l.photos} />
       <Text variant="title">{l.title}</Text>
       <Text variant="subtitle" style={{ color: colors.primary }}>{price(l)}</Text>
