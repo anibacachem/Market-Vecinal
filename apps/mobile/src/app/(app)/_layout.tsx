@@ -1,5 +1,6 @@
 import { NativeTabs } from "expo-router/native-tabs";
 import { Platform, View } from "react-native";
+import { FloatingSearch } from "@/components/FloatingSearch";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/design-system/theme";
 import { useInbox } from "@/features/chat/hooks";
@@ -40,6 +41,7 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Label>{t("tabs.profile")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
+    {Platform.OS === "ios" ? <FloatingSearch /> : null}
     </View>
   );
 }

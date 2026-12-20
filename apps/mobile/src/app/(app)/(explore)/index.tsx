@@ -5,7 +5,7 @@ import { ActivityIndicator, FlatList, View } from "react-native";
 import { Button, Chip, ChipRow, EmptyState, Text } from "@/design-system/components";
 import { centered, GRID_MAX, useLayout } from "@/design-system/layout";
 import { useTheme } from "@/design-system/theme";
-import { hasToolbarSearch } from "@/components/nativeSearch";
+import { hasHeaderSearch } from "@/components/nativeSearch";
 import { useSearch } from "@/stores/search";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { NoticeBanner } from "@/features/notices/NoticeBanner";
@@ -34,7 +34,7 @@ export default function ExploreScreen() {
   const titleOptions = useMemo(
     () => ({
       title: communityName ?? t("tabs.explore"),
-      ...(hasToolbarSearch ? {} : {
+      ...(!hasHeaderSearch ? {} : {
         headerSearchBarOptions: {
           placeholder: t("catalog.searchPlaceholder"),
           autoCapitalize: "none" as const,
@@ -63,21 +63,6 @@ export default function ExploreScreen() {
   return (
     <>
     <Stack.Screen options={titleOptions} />
-    {hasToolbarSearch ? (
-      <>
-        <Stack.SearchBar
-          placement="integratedButton"
-          placeholder={t("catalog.searchPlaceholder")}
-          autoCapitalize="none"
-          onChangeText={(e) => setText(e.nativeEvent.text)}
-          onCancelButtonPress={() => setText("")}
-        />
-        <Stack.Toolbar placement="bottom">
-          <Stack.Toolbar.Spacer />
-          <Stack.Toolbar.SearchBarSlot separateBackground />
-        </Stack.Toolbar>
-      </>
-    ) : null}
     <FlatList
       style={{ backgroundColor: colors.background, opacity: feed.isPlaceholderData ? 0.5 : 1 }}
       contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3, gap: spacing.lg, flexGrow: 1, ...centered(GRID_MAX) }}
