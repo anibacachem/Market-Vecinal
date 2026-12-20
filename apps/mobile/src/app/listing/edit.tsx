@@ -73,9 +73,11 @@ export default function ListingEditScreen() {
   }, [existing, reset]);
 
   // Si el tipo elegido no corresponde a la categoría, usar el primero permitido.
+  // Con la categoría aún sin cargar no se toca el tipo (evita pisar el de una publicación existente).
   useEffect(() => {
-    if (category && !allowedTypesForKind(category.kind).includes(type as ListingType)) setValue("type", allowedTypesForKind(category.kind)[0]!);
-  }, [category, type, setValue]);
+    const kindKnown = categoryIds.length === 0 ? categories.length > 0 || !id : !!category;
+    if (kindKnown && !allowedTypesForKind(kind).includes(type as ListingType)) setValue("type", allowedTypesForKind(kind)[0]!);
+  }, [kind, category, categoryIds.length, categories.length, id, type, setValue]);
   useEffect(() => { if (type === "donation") setValue("pricing", "free"); }, [type, setValue]);
 
   const keptPaths = (existing?.photos ?? []).filter((p) => !removed.includes(p));
