@@ -122,7 +122,7 @@ export default function ExploreScreen() {
     />
     <Animated.View
       pointerEvents={compact ? "auto" : "none"}
-      style={{ position: "absolute", left: 0, right: 0, top: Platform.OS === "ios" ? insets.top + 44 : 0, overflow: "hidden", opacity: anim,
+      style={{ position: "absolute", left: 0, right: 0, top: Platform.OS === "ios" ? insets.top + (parseFloat(String(Platform.Version)) >= 26 ? 54 : 44) : 0, overflow: "hidden", opacity: anim,
         transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [-12, 0] }) }] }}>
       <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><GlassBackground /></View>
       <CompactFilters

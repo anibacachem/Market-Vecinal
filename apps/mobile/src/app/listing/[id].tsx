@@ -84,7 +84,7 @@ export default function ListingDetailScreen() {
       <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingBottom: 140 }}>
         <View>
           <Gallery paths={l.photos} />
-          <View style={{ position: "absolute", right: spacing.md, bottom: 20 + spacing.sm }}><FavoriteButton listing={l} overlay /></View>
+          <View style={{ position: "absolute", right: spacing.md, bottom: 20 + spacing.sm }}><FavoriteButton listing={l} glass /></View>
         </View>
         <View style={{ marginTop: -20, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: colors.background, padding: spacing.lg, gap: spacing.md }}>
           <Text variant="title">{l.title}</Text>

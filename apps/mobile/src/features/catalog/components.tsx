@@ -5,7 +5,7 @@ import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 import { useLayout } from "@/design-system/layout";
-import { Badge, PressableScale, Text } from "@/design-system/components";
+import { Badge, GlassBackground, PressableScale, Text } from "@/design-system/components";
 import { useTheme } from "@/design-system/theme";
 import { useFavoriteIds, useSignedUrls, useToggleFavorite } from "./hooks";
 import type { ListingWithMedia } from "./repository";
@@ -31,7 +31,7 @@ export function ListingPhoto({ path, height = 160 }: { path?: string; height?: n
   );
 }
 
-export function FavoriteButton({ listing, overlay }: { listing: Pick<ListingWithMedia, "id" | "community_id" | "title">; overlay?: boolean }) {
+export function FavoriteButton({ listing, overlay, glass }: { listing: Pick<ListingWithMedia, "id" | "community_id" | "title">; overlay?: boolean; glass?: boolean }) {
   const { colors } = useTheme();
   const { data: ids = [] } = useFavoriteIds();
   const toggle = useToggleFavorite();
@@ -46,7 +46,12 @@ export function FavoriteButton({ listing, overlay }: { listing: Pick<ListingWith
       onPress={() => toggle.mutate({ listingId: listing.id, communityId: listing.community_id, on: !on })}
       style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }}
     >
-      {overlay ? (
+      {glass ? (
+        <View style={{ width: 44, height: 44, borderRadius: 22, overflow: "hidden", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.55)", shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}>
+          <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><GlassBackground /></View>
+          <Icon name={on ? "heart" : "heart-outline"} size={22} color={on ? colors.primary : colors.textPrimary} />
+        </View>
+      ) : overlay ? (
         <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: "rgba(255,255,255,0.92)", alignItems: "center", justifyContent: "center" }}>
           <Icon name={on ? "heart" : "heart-outline"} size={20} color={on ? colors.primary : "#3D3A57"} />
         </View>
