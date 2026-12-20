@@ -163,3 +163,32 @@ export function CategoryRail({ categories, selectedId, onSelect, allLabel }: {
     </ScrollView>
   );
 }
+
+/** Versión reducida de los filtros: círculos pequeños sin texto + chips. Queda fija arriba al desplazarse. */
+export function CompactFilters({ categories, selectedId, onSelect, allLabel, chips }: {
+  categories: { id: string; slug: string; name: string }[]; selectedId: string | null; onSelect: (id: string | null) => void; allLabel: string;
+  chips: { label: string; selected: boolean; onPress: () => void }[];
+}) {
+  const { colors, spacing } = useTheme();
+  const items = [{ id: "", slug: "all", name: allLabel }, ...categories];
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, alignItems: "center" }}>
+      {items.map((c) => {
+        const on = (c.id === "" && selectedId === null) || c.id === selectedId;
+        return (
+          <PressableScale key={c.id || "all"} accessibilityRole="button" accessibilityLabel={c.name} accessibilityState={{ selected: on }} haptic="light" scaleTo={0.9}
+            onPress={() => onSelect(c.id === "" ? null : on ? null : c.id)}
+            style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.primary : colors.primarySoft }}>
+            <Ionicons name={c.id === "" ? "apps" : (CATEGORY_ICONS[c.slug] ?? "pricetag")} size={20} color={on ? colors.onPrimary : colors.primary} />
+          </PressableScale>
+        );
+      })}
+      {chips.map((c) => (
+        <PressableScale key={c.label} accessibilityRole="button" accessibilityState={{ selected: c.selected }} accessibilityLabel={c.label} onPress={c.onPress}
+          style={{ height: 40, paddingHorizontal: spacing.md, borderRadius: 20, justifyContent: "center", borderWidth: 1, borderColor: colors.primary, backgroundColor: c.selected ? colors.primarySoft : "transparent" }}>
+          <Text variant="subhead" style={{ color: colors.primary, fontWeight: "600" }}>{c.label}</Text>
+        </PressableScale>
+      ))}
+    </ScrollView>
+  );
+}

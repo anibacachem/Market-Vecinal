@@ -1,15 +1,16 @@
 import { Stack, router } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, View } from "react-native";
-import { Button, Chip, ChipRow, EmptyState, Text } from "@/design-system/components";
+import { ActivityIndicator, Animated, FlatList, Platform, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Button, Chip, ChipRow, EmptyState, GlassBackground, Text } from "@/design-system/components";
 import { centered, GRID_MAX, useLayout } from "@/design-system/layout";
 import { useTheme } from "@/design-system/theme";
 import { hasHeaderSearch } from "@/components/nativeSearch";
 import { useSearch } from "@/stores/search";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { NoticeBanner } from "@/features/notices/NoticeBanner";
-import { CategoryRail, ListingGridCard } from "@/features/catalog/components";
+import { CategoryRail, CompactFilters, ListingGridCard } from "@/features/catalog/components";
 import { useCategories, useDebounced, useFeed } from "@/features/catalog/hooks";
 import { useActiveMembership } from "@/features/communities/useActiveMembership";
 
@@ -26,6 +27,21 @@ export default function ExploreScreen() {
   const { data: categories = [] } = useCategories();
   const feed = useFeed({ query, categoryId, availableToday: today });
   const pull = usePullToRefresh(feed.refetch);
+  // Filtros reducidos fijos: aparecen (fundido + deslizamiento suave) al pasar la barra grande y se quedan visibles.
+  const insets = useSafeAreaInsets();
+  const { reduceMotion } = useTheme();
+  const [compact, setCompact] = useState(false);
+  const headerH = useRef(150);
+  const anim = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(anim, { toValue: compact ? 1 : 0, duration: reduceMotion ? 0 : 220, useNativeDriver: true }).start();
+  }, [compact, anim, reduceMotion]);
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentInset } = e.nativeEvent;
+    const y = contentOffset.y + (contentInset?.top ?? 0);
+    const past = y > headerH.current - 8;
+    setCompact((prev) => (prev === past ? prev : past));
+  };
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
   const filtering = query !== "" || categoryId !== null || today;
 
@@ -76,10 +92,12 @@ export default function ExploreScreen() {
       keyboardDismissMode="on-drag"
       onEndReachedThreshold={0.5}
       onEndReached={() => { if (feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage(); }}
+      onScroll={onScroll}
+      scrollEventThrottle={16}
       onRefresh={pull.onRefresh}
       refreshing={pull.refreshing}
       ListHeaderComponent={
-        <View style={{ gap: spacing.sm, paddingBottom: spacing.sm }}>
+        <View style={{ gap: spacing.sm, paddingBottom: spacing.sm }} onLayout={(e) => { headerH.current = e.nativeEvent.layout.height; }}>
           <NoticeBanner />
           {query ? <Text variant="headline" accessibilityRole="header">{t("catalog.resultsFor", { query })}</Text> : null}
           <CategoryRail categories={categories} selectedId={categoryId} onSelect={setCategoryId} allLabel={t("catalog.allCategories")} />
@@ -99,6 +117,15 @@ export default function ExploreScreen() {
       }
       ListFooterComponent={feed.isFetchingNextPage ? <ActivityIndicator /> : undefined}
     />
+    <Animated.View
+      pointerEvents={compact ? "auto" : "none"}
+      style={{ position: "absolute", left: 0, right: 0, top: Platform.OS === "ios" ? insets.top + 44 : 0, overflow: "hidden", opacity: anim,
+        transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [-12, 0] }) }] }}>
+      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><GlassBackground /></View>
+      <CompactFilters
+        categories={categories} selectedId={categoryId} onSelect={setCategoryId} allLabel={t("catalog.allCategories")}
+        chips={[{ label: t("catalog.today"), selected: today, onPress: () => setToday((v) => !v) }, { label: t("wanted.title"), selected: false, onPress: () => router.push("/wanted") }]} />
+    </Animated.View>
     </>
   );
 }

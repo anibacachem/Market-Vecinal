@@ -65,7 +65,6 @@ export default function ListingDetailScreen() {
       headerShown: true, title: "", headerTransparent: true, headerBackButtonDisplayMode: "minimal" as const,
       headerRight: l ? () => (
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <FavoriteButton listing={l} overlay />
           {l.author_id !== session?.user.id ? <IconButton name="ellipsis-horizontal-circle" label="Más acciones" onPress={() => openMenu(l)} /> : null}
         </View>
       ) : undefined,
@@ -86,7 +85,10 @@ export default function ListingDetailScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={headerOptions} />
       <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingBottom: 140 }}>
-        <Gallery paths={l.photos} />
+        <View>
+          <Gallery paths={l.photos} />
+          <View style={{ position: "absolute", right: spacing.md, bottom: 20 + spacing.sm }}><FavoriteButton listing={l} overlay /></View>
+        </View>
         <View style={{ marginTop: -20, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: colors.background, padding: spacing.lg, gap: spacing.md }}>
           <Text variant="title">{l.title}</Text>
           <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>

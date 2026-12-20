@@ -1,5 +1,9 @@
 # Changelog
 
+## Filtros reducidos y favorito en la imagen (2026-12-20)
+- Explorar: al desplazarse hacia abajo los filtros pasan a una versión reducida (círculos pequeños y chips) que aparece con animación suave y queda siempre visible bajo la cabecera.
+- Detalle de publicación: el botón de favoritos pasa a la esquina inferior derecha de la imagen.
+
 ## Transiciones, títulos grandes y buscador nativo (2026-12-20)
 - Transiciones animadas en toda la navegación (deslizar en Android, fundido con "reducir movimiento", modales desde abajo, gesto de volver desde cualquier punto en iOS).
 - iOS: títulos grandes a la izquierda que al deslizar pasan a pequeños, centrados y sobre vidrio (nativo). Android: cabecera Material.
