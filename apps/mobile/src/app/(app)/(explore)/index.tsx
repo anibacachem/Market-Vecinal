@@ -67,6 +67,7 @@ export default function ExploreScreen() {
           <CategoryRail categories={categories} selectedId={categoryId} onSelect={setCategoryId} allLabel={t("catalog.allCategories")} />
           <ChipRow>
             <Chip label={t("catalog.today")} selected={today} onPress={() => setToday((v) => !v)} />
+            <Chip label={t("wanted.title")} selected={false} onPress={() => router.push("/wanted")} />
           </ChipRow>
         </View>
       }

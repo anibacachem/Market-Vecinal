@@ -39,3 +39,32 @@ export async function leaveCommunity(communityId: string): Promise<void> {
   const { error } = await supabase.rpc("leave_community", { p_community: communityId });
   if (error) throw new BackendFailure(parseBackendError(error.message) ?? "unknown");
 }
+
+// ───────────────────────── Gestión para líderes y administradores ─────────────────────────
+const memberSchema = z.object({
+  membership_id: z.string().uuid(), user_id: z.string().uuid(), display_name: z.string(),
+  role: z.enum(["member", "leader", "admin"]), status: z.enum(["pending", "active"]), requested_at: z.string(),
+});
+export type CommunityMember = z.infer<typeof memberSchema>;
+
+export async function listCommunityMembers(communityId: string): Promise<CommunityMember[]> {
+  const { data, error } = await supabase.rpc("list_community_members", { p_community: communityId });
+  if (error) throw new BackendFailure(parseBackendError(error.message) ?? "unknown");
+  return z.array(memberSchema).parse(data ?? []);
+}
+
+export async function decideMembership(membershipId: string, approve: boolean): Promise<void> {
+  const { error } = await supabase.rpc("decide_membership", { p_membership: membershipId, p_approve: approve });
+  if (error) throw new BackendFailure(parseBackendError(error.message) ?? "unknown");
+}
+
+export async function revokeMembership(membershipId: string): Promise<void> {
+  const { error } = await supabase.rpc("revoke_membership", { p_membership: membershipId, p_reason: "leader" });
+  if (error) throw new BackendFailure(parseBackendError(error.message) ?? "unknown");
+}
+
+export async function createInvite(communityId: string): Promise<{ code: string; expires_at: string }> {
+  const { data, error } = await supabase.rpc("create_invite", { p_community: communityId, p_ttl_hours: 168, p_max_uses: 50 });
+  if (error) throw new BackendFailure(parseBackendError(error.message) ?? "unknown");
+  return z.object({ code: z.string(), expires_at: z.string() }).parse(data);
+}

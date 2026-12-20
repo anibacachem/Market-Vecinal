@@ -7,6 +7,7 @@ import { Avatar, Button, Chip, ChipRow, Row, Screen, Section, Text, TextField } 
 import { useTheme } from "@/design-system/theme";
 import { useAppearance } from "@/stores/appearance";
 import { useRatingSummary } from "@/features/chat/hooks";
+import { useUnreadCount } from "@/features/notifications/hooks";
 import { signOut } from "@/features/auth/api";
 import { useSession } from "@/features/auth/SessionProvider";
 import { useMyProfile, useUpdateName } from "@/features/catalog/hooks";
@@ -19,6 +20,7 @@ export default function ProfileScreen() {
   const { session } = useSession();
   const appearance = useAppearance();
   const { data: rating } = useRatingSummary(session?.user.id ?? "");
+  const unread = useUnreadCount();
   const { data, isLoading, isError, refetch } = useMemberships();
   const { data: profile } = useMyProfile();
   const updateName = useUpdateName();
@@ -80,10 +82,15 @@ export default function ProfileScreen() {
             onPress={() => confirmLeave(m.community!.id)}
           />
         ))}
+        {visible.filter((m) => m.status === "active" && m.role !== "member").map((m) => (
+          <Row key={`manage-${m.id}`} label={t("profileMenu.manage")} detail={m.community?.name} onPress={() => router.push({ pathname: "/community/manage", params: { communityId: m.community!.id } })} />
+        ))}
         <Row label={t("communities.emptyCta")} last onPress={() => router.push("/join")} />
       </Section>
 
       <Section>
+        <Row label={t("profileMenu.notifications")} detail={unread > 0 ? t("notifications.unreadCount", { count: unread }) : undefined} onPress={() => router.push("/notifications")} />
+        <Row label={t("profileMenu.wanted")} onPress={() => router.push("/wanted")} />
         <Row label={t("profileMenu.orders")} onPress={() => router.push("/orders")} />
         <Row label={t("profileMenu.listings")} onPress={() => router.push("/publish")} />
         <Row label={t("profileMenu.terms")} last onPress={() => router.push("/terms")} />

@@ -97,6 +97,14 @@ export async function listMyListings(userId: string, communityId: string): Promi
   return withMediaAndAuthors(z.array(listingRowSchema).parse(data ?? []));
 }
 
+export async function listActiveByAuthor(authorId: string, communityId: string): Promise<ListingWithMedia[]> {
+  const { data, error } = await supabase
+    .from("listings").select("*").eq("author_id", authorId).eq("community_id", communityId).eq("status", "active")
+    .order("published_at", { ascending: false }).limit(40);
+  if (error) fail(error.message);
+  return withMediaAndAuthors(z.array(listingRowSchema).parse(data ?? []));
+}
+
 export type ListingColumns = {
   type: ListingType; title: string; description: string | null; pricing: string; price_amount: number | null;
   condition: string | null; stock: number | null; tags: string[]; attributes: Record<string, unknown>;

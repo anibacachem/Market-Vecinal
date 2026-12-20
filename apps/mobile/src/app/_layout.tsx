@@ -8,7 +8,10 @@ import { ActivityIndicator, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ThemeProvider, useTheme } from "@/design-system/theme";
 import { SessionProvider, useSession } from "@/features/auth/SessionProvider";
+import { configureForegroundNotifications, listenNotificationTaps, routeForNotification, syncPushToken } from "@/features/notifications/push";
 import { useTerms } from "@/stores/terms";
+
+configureForegroundNotifications();
 
 function RootNavigator() {
   const { session, loading } = useSession();
@@ -16,6 +19,15 @@ function RootNavigator() {
   const { ready, accepted, load } = useTerms();
   useEffect(() => { void load(); }, [load]);
   const pathname = usePathname();
+  // Push: mantener vigente el token y abrir la pantalla correcta al tocar una notificación.
+  useEffect(() => {
+    if (!session || !accepted) return;
+    void syncPushToken();
+    return listenNotificationTaps((kind, d) => {
+      const target = routeForNotification(kind, d);
+      if (target) router.push(target as never);
+    });
+  }, [session, accepted]);
   const needsOnboarding = !!session && !accepted;
   // Sin ruta para "/" mientras no se aceptan los términos, el router cae en otra pantalla: lo llevamos al onboarding.
   useEffect(() => {
@@ -48,6 +60,12 @@ function RootNavigator() {
         <Stack.Screen name="orders" />
         <Stack.Screen name="rate" options={{ presentation: "modal" }} />
         <Stack.Screen name="report" options={{ presentation: "modal" }} />
+        <Stack.Screen name="notifications" />
+        <Stack.Screen name="wanted/index" />
+        <Stack.Screen name="wanted/new" options={{ presentation: "modal" }} />
+        <Stack.Screen name="wanted/[id]" />
+        <Stack.Screen name="seller/[id]" />
+        <Stack.Screen name="community/manage" />
       </Stack.Protected>
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="terms" options={{ presentation: "modal" }} />

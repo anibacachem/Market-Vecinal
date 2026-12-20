@@ -4,8 +4,9 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, FlatList, View, useWindowDimensions } from "react-native";
-import { Avatar, Badge, Button, Card, EmptyState, GlassBackground, IconButton, Screen, Text } from "@/design-system/components";
+import { Avatar, Badge, Button, Card, EmptyState, GlassBackground, IconButton, PressableScale, Screen, Text } from "@/design-system/components";
 import { showMenu } from "@/features/chat/menu";
+import { shareListing } from "@/features/share/links";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScrollView } from "react-native";
 import { useTheme } from "@/design-system/theme";
@@ -53,6 +54,7 @@ export default function ListingDetailScreen() {
   const insets = useSafeAreaInsets();
   const openMenu = (x: { id: string; author_id: string; community_id: string }) =>
     showMenu(undefined, [
+      { label: t("share.action"), onPress: () => void shareListing(t, l?.title ?? "", x.id) },
       { label: t("report.menu.report"), onPress: () => router.push({ pathname: "/report", params: { type: "listing", targetId: x.id } }) },
       { label: t("report.menu.block"), destructive: true, onPress: () => router.push({ pathname: "/report", params: { type: "user", targetId: x.author_id, communityId: x.community_id } }) },
     ], t("common.cancel"));
@@ -95,6 +97,8 @@ export default function ListingDetailScreen() {
             {!isAvailable(l) && !soldOut ? <Badge label={t(`catalog.status.${l.status}`)} tone="warning" /> : null}
             {attrs.made_to_order ? <Badge label={t("catalog.madeToOrder")} tone="warning" /> : null}
           </View>
+          <PressableScale accessibilityRole="button" accessibilityLabel={t("seller.open", { name: l.authorName || t("catalog.neighbor") })} scaleTo={0.98}
+            onPress={() => router.push({ pathname: "/seller/[id]", params: { id: l.author_id } })}>
           <Card>
             <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
               <Avatar name={l.authorName || t("catalog.neighbor")} size={44} />
@@ -108,6 +112,7 @@ export default function ListingDetailScreen() {
               </View>
             </View>
           </Card>
+          </PressableScale>
           {l.description ? <Text>{l.description}</Text> : null}
           {str("ingredients") ? (
             <Card>

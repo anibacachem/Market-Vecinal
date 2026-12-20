@@ -42,6 +42,12 @@ export function useFeed(filters: Omit<repo.SearchParams, "communityId" | "cursor
 
 export const useListing = (id: string) => useQuery({ queryKey: keys.listing(id), queryFn: () => repo.getListing(id), enabled: !!id });
 
+export function useListingsByAuthor(authorId: string) {
+  const { membership } = useActiveMembership();
+  const communityId = membership?.community?.id;
+  return useQuery({ queryKey: ["by-author", authorId, communityId], enabled: !!authorId && !!communityId, queryFn: () => repo.listActiveByAuthor(authorId, communityId!) });
+}
+
 export function useMyListings() {
   const { session } = useSession();
   const { membership } = useActiveMembership();

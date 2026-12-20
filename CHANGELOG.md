@@ -1,5 +1,11 @@
 # Changelog
 
+## Notificaciones, "Estoy buscando", perfil del vendedor, compartir y gestión de líderes (2026-12-20)
+- Migraciones 0008–0010: bandeja de avisos (`notifications`), tokens de dispositivo, preferencias por tipo; avisos por mensajes (sin contenido, agrupados por conversación), cambios de estado de pedidos y favoritas que vuelven a estar disponibles; solicitudes "Estoy buscando" (`wanted_posts`, `wanted_responses`, límites anti-spam); `list_community_members` para líderes; disparador de push vía pg_net + Vault.
+- Edge Function `push` (Expo Push API): código en `supabase/functions/push`. **Pendiente de desplegar** junto con su secreto `PUSH_WEBHOOK_SECRET`.
+- App: pantalla de notificaciones con preferencias y permiso en contexto, perfil público del vendedor (reseñas, publicaciones, ventas), compartir publicaciones e invitaciones con enlaces profundos, "Estoy buscando" (lista, crear, responder ofreciendo una publicación, resolver/cancelar), gestión de comunidad para líderes (aprobar/rechazar, quitar, crear y compartir código).
+- Pruebas: 12 nuevas de BD (109 en total) y 3 de enrutado de notificaciones.
+
 ## Correcciones de prueba en dispositivos (2026-12-20)
 - Avisos de moderación: advertir o retirar una publicación ahora entrega un aviso al vecino (migración 0007, tabla `user_notices`; no revela quién reportó).
 - Perfil mostraba la comunidad duplicada: la lista de membresías no filtraba por usuario.

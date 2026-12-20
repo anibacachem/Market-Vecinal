@@ -15,7 +15,7 @@ Una función no está terminada porque "se ve bien": está terminada cuando sus 
 | Contra Supabase real | la misma suite SQL | CI/staging | Paridad con PGlite | ⬜ F1 |
 
 ## Cobertura actual
-Total: 168 pruebas automáticas (BD 93 · dominio 16 · validación 14 · diseño 2 · app 10 · admin web 33; suma real de la última ejecución). La BD se prueba en `supabase/tests/rls/` (`core`, `catalog`, `orders_chat`, `moderation`).
+Total: 175 pruebas automáticas (BD 93 · dominio 16 · validación 14 · diseño 2 · app 10 · admin web 33; suma real de la última ejecución). La BD se prueba en `supabase/tests/rls/` (`core`, `catalog`, `orders_chat`, `moderation`).
 
 No verificado aún: la app en dispositivo con las pantallas de chat/pedidos/reportes, Realtime contra Supabase real, cámara/QR, y las migraciones 0003/0004 en el proyecto remoto.
 
