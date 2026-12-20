@@ -88,17 +88,6 @@ export function Screen({ children, scroll = true, title }: { children: ReactNode
   );
 }
 
-/** Título grande dentro del contenido. Solo en iOS: en Android la cabecera nativa ya muestra el título de la pestaña. */
-export function ScreenTitle({ children, right }: { children: string; right?: ReactNode }) {
-  if (Platform.OS !== "ios") return null;
-  return (
-    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-      <Text variant="largeTitle" accessibilityRole="header" style={{ flexShrink: 1 }}>{children}</Text>
-      {right}
-    </View>
-  );
-}
-
 /* ───────────── Botones ───────────── */
 export function Button({
   label, onPress, loading, disabled, variant = "primary", haptic: kind,

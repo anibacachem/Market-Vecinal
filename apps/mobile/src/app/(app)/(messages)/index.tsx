@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, View } from "react-native";
-import { Avatar, Badge, Button, EmptyState, PressableScale, ScreenTitle, Text } from "@/design-system/components";
+import { Avatar, Badge, Button, EmptyState, PressableScale, Text } from "@/design-system/components";
 import { centered } from "@/design-system/layout";
 import { useTheme } from "@/design-system/theme";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
@@ -25,7 +25,6 @@ export default function MessagesScreen() {
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3, gap: spacing.sm, flexGrow: 1, ...centered() }}
       contentInsetAdjustmentBehavior="automatic"
-      ListHeaderComponent={<ScreenTitle>{t("chat.inboxTitle")}</ScreenTitle>}
       data={data}
       keyExtractor={(c) => c.id}
       onRefresh={pull.onRefresh}

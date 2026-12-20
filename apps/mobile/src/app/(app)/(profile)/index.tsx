@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, View } from "react-native";
-import { Avatar, Button, Chip, ChipRow, Row, Screen, ScreenTitle, Section, Text, TextField } from "@/design-system/components";
+import { Avatar, Button, Chip, ChipRow, Row, Screen, Section, Text, TextField } from "@/design-system/components";
 import { useTheme } from "@/design-system/theme";
 import { useAppearance } from "@/stores/appearance";
 import { useRatingSummary } from "@/features/chat/hooks";
@@ -55,7 +55,6 @@ export default function ProfileScreen() {
 
   return (
     <Screen>
-      <ScreenTitle>{t("tabs.profile")}</ScreenTitle>
       <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
         <Avatar name={profile?.display_name ?? session?.user.email ?? "?"} size={56} />
         <View style={{ flex: 1 }}>

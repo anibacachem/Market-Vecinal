@@ -1,8 +1,8 @@
-import { router } from "expo-router";
-import { useState } from "react";
+import { Stack, router } from "expo-router";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, View } from "react-native";
-import { Button, Chip, ChipRow, EmptyState, ScreenTitle, Text } from "@/design-system/components";
+import { Button, Chip, ChipRow, EmptyState, Text } from "@/design-system/components";
 import { centered, GRID_MAX, useLayout } from "@/design-system/layout";
 import { useTheme } from "@/design-system/theme";
 import { useSearch } from "@/stores/search";
@@ -27,6 +27,9 @@ export default function ExploreScreen() {
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
   const filtering = query !== "" || categoryId !== null || today;
 
+  const communityName = membership?.community?.name;
+  const titleOptions = useMemo(() => ({ title: communityName ?? t("tabs.explore") }), [communityName, t]);
+
   if (loadingMembership) return <View style={{ flex: 1, justifyContent: "center", backgroundColor: colors.background }}><ActivityIndicator /></View>;
 
   if (!membership?.community) {
@@ -41,6 +44,7 @@ export default function ExploreScreen() {
 
   return (
     <>
+    <Stack.Screen options={titleOptions} />
     <FlatList
       style={{ backgroundColor: colors.background, opacity: feed.isPlaceholderData ? 0.5 : 1 }}
       contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3, gap: spacing.lg, flexGrow: 1, ...centered(GRID_MAX) }}
@@ -58,7 +62,6 @@ export default function ExploreScreen() {
       refreshing={pull.refreshing}
       ListHeaderComponent={
         <View style={{ gap: spacing.sm, paddingBottom: spacing.sm }}>
-          <ScreenTitle>{membership.community.name}</ScreenTitle>
           <NoticeBanner />
           {query ? <Text variant="headline" accessibilityRole="header">{t("catalog.resultsFor", { query })}</Text> : null}
           <CategoryRail categories={categories} selectedId={categoryId} onSelect={setCategoryId} allLabel={t("catalog.allCategories")} />

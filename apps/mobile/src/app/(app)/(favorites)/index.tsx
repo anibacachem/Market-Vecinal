@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList } from "react-native";
-import { Button, EmptyState, ScreenTitle } from "@/design-system/components";
+import { Button, EmptyState } from "@/design-system/components";
 import { centered, GRID_MAX, useLayout } from "@/design-system/layout";
 import { useTheme } from "@/design-system/theme";
 import { ListingGridCard } from "@/features/catalog/components";
@@ -19,7 +19,6 @@ export default function FavoritesScreen() {
       key={columns}
       numColumns={columns}
       columnWrapperStyle={{ gap }}
-      ListHeaderComponent={<ScreenTitle>{t("tabs.favorites")}</ScreenTitle>}
       data={data}
       contentInsetAdjustmentBehavior="automatic"
       keyExtractor={(l) => l.id}

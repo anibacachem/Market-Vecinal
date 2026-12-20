@@ -3,7 +3,7 @@ import { Stack, router } from "expo-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, View } from "react-native";
-import { Badge, Button, EmptyState, IconButton, PressableScale, Screen, ScreenTitle, Text } from "@/design-system/components";
+import { Badge, Button, EmptyState, IconButton, PressableScale, Screen, Text } from "@/design-system/components";
 import { useTheme } from "@/design-system/theme";
 import { ListingPhoto, usePriceLabel } from "@/features/catalog/components";
 import { useAvailableToday, useMyListings, useRenew, useSetStatus } from "@/features/catalog/hooks";
@@ -48,7 +48,6 @@ export default function MyListingsScreen() {
   return (
     <Screen>
       <Stack.Screen options={headerOptions} />
-      <ScreenTitle right={<IconButton name="add-circle" label={t("mine.create")} onPress={() => router.push("/listing/edit")} />}>{t("mine.title")}</ScreenTitle>
       {isLoading ? <ActivityIndicator /> : null}
       {isError ? <Button label={t("common.retry")} variant="ghost" onPress={() => void refetch()} /> : null}
       {!isLoading && !isError && data.length === 0 ? (
