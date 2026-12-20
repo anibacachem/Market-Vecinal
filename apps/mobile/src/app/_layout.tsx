@@ -1,5 +1,6 @@
 import "@/localization";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Image } from "expo-image";
 import { Stack, router, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
@@ -24,7 +25,8 @@ function RootNavigator() {
   if (loading || !ready) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background }}>
-        <ActivityIndicator color={colors.primary} />
+        <Image source={require("../../assets/brand/logo.png")} style={{ width: 120, height: 155 }} contentFit="contain" accessibilityLabel="Nuva" />
+        <ActivityIndicator color={colors.primary} style={{ marginTop: 24 }} />
       </View>
     );
   }
