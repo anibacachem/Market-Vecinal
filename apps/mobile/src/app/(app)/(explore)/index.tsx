@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, View } from "react-native";
-import { Button, Chip, ChipRow, EmptyState, ScreenTitle } from "@/design-system/components";
+import { Button, Chip, ChipRow, EmptyState, ScreenTitle, Text } from "@/design-system/components";
 import { centered, GRID_MAX, useLayout } from "@/design-system/layout";
 import { useTheme } from "@/design-system/theme";
 import { useSearch } from "@/stores/search";
@@ -42,7 +42,7 @@ export default function ExploreScreen() {
   return (
     <>
     <FlatList
-      style={{ backgroundColor: colors.background }}
+      style={{ backgroundColor: colors.background, opacity: feed.isPlaceholderData ? 0.5 : 1 }}
       contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3, gap: spacing.lg, flexGrow: 1, ...centered(GRID_MAX) }}
       key={columns}
       columnWrapperStyle={{ gap }}
@@ -60,6 +60,7 @@ export default function ExploreScreen() {
         <View style={{ gap: spacing.sm, paddingBottom: spacing.sm }}>
           <ScreenTitle>{membership.community.name}</ScreenTitle>
           <NoticeBanner />
+          {query ? <Text variant="headline" accessibilityRole="header">{t("catalog.resultsFor", { query })}</Text> : null}
           <CategoryRail categories={categories} selectedId={categoryId} onSelect={setCategoryId} allLabel={t("catalog.allCategories")} />
           <ChipRow>
             <Chip label={t("catalog.today")} selected={today} onPress={() => setToday((v) => !v)} />

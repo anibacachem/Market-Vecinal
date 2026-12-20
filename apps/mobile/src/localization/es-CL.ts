@@ -47,6 +47,7 @@ export const esCL = {
   catalog: {
     searchPlaceholder: "Busca productos o servicios",
     searchOpen: "Buscar",
+    resultsFor: "Resultados para “{{query}}”",
     searchClear: "Borrar búsqueda",
     searchClose: "Cerrar búsqueda",
     allCategories: "Todo",

@@ -42,7 +42,8 @@ export function FloatingSearch() {
   };
   const dismiss = () => { animate(); Keyboard.dismiss(); close(); };
 
-  const bottom = kb > 0 ? kb + spacing.sm : insets.bottom + (Platform.OS === "ios" ? 64 : 92);
+  // iOS: el teclado se superpone, hay que subir la barra. Android: la ventana se encoge sola (insets ya cambian).
+  const bottom = Platform.OS === "android" ? insets.bottom + 92 : kb > 0 ? kb + spacing.sm : insets.bottom + 64;
   const glass = { overflow: "hidden" as const, borderWidth: 1, borderColor: colors.separator, shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 };
 
   if (!open) {
