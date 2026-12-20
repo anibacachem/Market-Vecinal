@@ -1,6 +1,5 @@
 import { NativeTabs } from "expo-router/native-tabs";
 import { Platform, View } from "react-native";
-import { hasSearchTab } from "@/components/nativeSearch";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/design-system/theme";
 import { useInbox } from "@/features/chat/hooks";
@@ -35,9 +34,6 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Icon sf={{ default: "bubble.left", selected: "bubble.left.fill" }} md="chat_bubble" />
         <NativeTabs.Trigger.Label>{t("tabs.messages")}</NativeTabs.Trigger.Label>
         {unread > 0 ? <NativeTabs.Trigger.Badge>{String(unread)}</NativeTabs.Trigger.Badge> : null}
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="(search)" role="search" hidden={!hasSearchTab}>
-        <NativeTabs.Trigger.Label>{t("tabs.search")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="(profile)">
         <NativeTabs.Trigger.Icon sf={{ default: "person", selected: "person.fill" }} md="person" />

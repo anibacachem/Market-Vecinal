@@ -3,7 +3,7 @@
 ## Transiciones, títulos grandes y buscador nativo (2026-12-20)
 - Transiciones animadas en toda la navegación (deslizar en Android, fundido con "reducir movimiento", modales desde abajo, gesto de volver desde cualquier punto en iOS).
 - iOS: títulos grandes a la izquierda que al deslizar pasan a pequeños, centrados y sobre vidrio (nativo). Android: cabecera Material.
-- Buscador nativo: iOS 26+ usa la pestaña de búsqueda de sistema junto a la barra de pestañas; iOS anterior y Android usan la barra de búsqueda nativa de la cabecera. Se elimina el botón flotante propio.
+- Buscador nativo: iOS 26+ usa la barra de herramientas inferior (círculo de búsqueda sobre la barra de pestañas que se amplía); iOS anterior y Android usan la barra de búsqueda nativa de la cabecera. Se elimina el botón flotante propio.
 
 ## Notificaciones, "Estoy buscando", perfil del vendedor, compartir y gestión de líderes (2026-12-20)
 - Migraciones 0008–0010: bandeja de avisos (`notifications`), tokens de dispositivo, preferencias por tipo; avisos por mensajes (sin contenido, agrupados por conversación), cambios de estado de pedidos y favoritas que vuelven a estar disponibles; solicitudes "Estoy buscando" (`wanted_posts`, `wanted_responses`, límites anti-spam); `list_community_members` para líderes; disparador de push vía pg_net + Vault.

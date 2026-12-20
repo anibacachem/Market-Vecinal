@@ -1,4 +1,4 @@
 import { Platform } from "react-native";
 
-/** iOS 26+: el buscar vive en la barra de pestañas como pestaña de sistema (UISearchTab), separada y flotante. */
-export const hasSearchTab = Platform.OS === "ios" && parseFloat(String(Platform.Version)) >= 26;
+/** iOS 26+: el buscar es un círculo en la barra de herramientas inferior (sobre la barra de pestañas) que se amplía al tocarlo. */
+export const hasToolbarSearch = Platform.OS === "ios" && parseFloat(String(Platform.Version)) >= 26;
