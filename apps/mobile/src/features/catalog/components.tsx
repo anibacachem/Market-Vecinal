@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, isAvailableToday } from "@nuva/domain";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { ScrollView, View, useWindowDimensions } from "react-native";
 import { Badge, PressableScale, Text } from "@/design-system/components";
 import { useTheme } from "@/design-system/theme";
 import { useFavoriteIds, useSignedUrls, useToggleFavorite } from "./hooks";
@@ -29,7 +29,7 @@ export function ListingPhoto({ path, height = 160 }: { path?: string; height?: n
   );
 }
 
-export function FavoriteButton({ listing }: { listing: Pick<ListingWithMedia, "id" | "community_id" | "title"> }) {
+export function FavoriteButton({ listing, overlay }: { listing: Pick<ListingWithMedia, "id" | "community_id" | "title">; overlay?: boolean }) {
   const { colors } = useTheme();
   const { data: ids = [] } = useFavoriteIds();
   const toggle = useToggleFavorite();
@@ -44,7 +44,13 @@ export function FavoriteButton({ listing }: { listing: Pick<ListingWithMedia, "i
       onPress={() => toggle.mutate({ listingId: listing.id, communityId: listing.community_id, on: !on })}
       style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }}
     >
-      <Ionicons name={on ? "heart" : "heart-outline"} size={25} color={on ? colors.primary : colors.textSecondary} />
+      {overlay ? (
+        <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: "rgba(255,255,255,0.92)", alignItems: "center", justifyContent: "center" }}>
+          <Ionicons name={on ? "heart" : "heart-outline"} size={20} color={on ? colors.primary : "#3D3A57"} />
+        </View>
+      ) : (
+        <Ionicons name={on ? "heart" : "heart-outline"} size={25} color={on ? colors.primary : colors.textSecondary} />
+      )}
     </PressableScale>
   );
 }
@@ -63,7 +69,7 @@ export function ListingCard({ listing, onPress }: { listing: ListingWithMedia; o
       scaleTo={0.98}
       style={{
         backgroundColor: colors.surface, borderRadius: radii.xl, padding: spacing.sm, gap: spacing.sm,
-        ...(isDark ? {} : { shadowColor: "#3B2A1D", shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 }),
+        ...(isDark ? {} : { shadowColor: "#1D1B2E", shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 }),
       }}
     >
       <ListingPhoto path={listing.photos[0]} />
@@ -80,5 +86,78 @@ export function ListingCard({ listing, onPress }: { listing: ListingWithMedia; o
         {today && !soldOut ? <Badge label={t("catalog.today")} tone="success" /> : null}
       </View>
     </PressableScale>
+  );
+}
+
+/** Tarjeta de grilla (estilo Marketplace): foto cuadrada, precio destacado y favorito sobre la foto. */
+export function ListingGridCard({ listing, onPress }: { listing: ListingWithMedia; onPress: () => void }) {
+  const { t } = useTranslation();
+  const { colors, radii, spacing } = useTheme();
+  const { width } = useWindowDimensions();
+  const price = usePriceLabel();
+  const size = (width - spacing.lg * 2 - spacing.md) / 2;
+  const soldOut = listing.status === "out_of_stock" || (listing.stock !== null && listing.stock <= 0);
+  const today = isAvailableToday(listing);
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={`${listing.title}, ${price(listing)}`}
+      onPress={onPress}
+      scaleTo={0.97}
+      style={{ width: size, gap: spacing.sm }}
+    >
+      <View>
+        <ListingPhoto path={listing.photos[0]} height={size} />
+        <View style={{ position: "absolute", top: 2, right: 2 }}><FavoriteButton listing={listing} overlay /></View>
+        {soldOut || today ? (
+          <View style={{ position: "absolute", left: spacing.sm, bottom: spacing.sm }}>
+            <Badge label={soldOut ? t("catalog.soldOut") : t("catalog.today")} tone={soldOut ? "warning" : "success"} />
+          </View>
+        ) : null}
+      </View>
+      <View style={{ gap: 2, paddingHorizontal: 2 }}>
+        <Text variant="headline" style={{ color: colors.textPrimary }}>{price(listing)}</Text>
+        <Text variant="subhead" numberOfLines={2}>{listing.title}</Text>
+        <Text variant="caption" secondary numberOfLines={1}>{listing.authorName || t("catalog.neighbor")}</Text>
+      </View>
+    </PressableScale>
+  );
+}
+
+const CATEGORY_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
+  "comida-preparada": "restaurant", panaderia: "cafe", "alimentos-y-bebidas": "basket", ropa: "shirt", hogar: "home",
+  tecnologia: "phone-portrait", mascotas: "paw", plantas: "leaf", regalos: "gift", intercambios: "swap-horizontal",
+  reparaciones: "construct", clases: "school", otros: "ellipsis-horizontal",
+};
+
+/** Carrusel de categorías redondas (estilo Uber Eats). */
+export function CategoryRail({ categories, selectedId, onSelect, allLabel }: {
+  categories: { id: string; slug: string; name: string }[]; selectedId: string | null; onSelect: (id: string | null) => void; allLabel: string;
+}) {
+  const { colors, spacing } = useTheme();
+  const items = [{ id: "", slug: "all", name: allLabel }, ...categories];
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.md, paddingVertical: spacing.xs, paddingRight: spacing.lg }}>
+      {items.map((c) => {
+        const on = (c.id === "" && selectedId === null) || c.id === selectedId;
+        return (
+          <PressableScale
+            key={c.id || "all"}
+            accessibilityRole="button"
+            accessibilityLabel={c.name}
+            accessibilityState={{ selected: on }}
+            haptic="light"
+            scaleTo={0.92}
+            onPress={() => onSelect(c.id === "" ? null : on ? null : c.id)}
+            style={{ width: 72, alignItems: "center", gap: 6 }}
+          >
+            <View style={{ width: 62, height: 62, borderRadius: 31, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.primary : colors.primarySoft }}>
+              <Ionicons name={c.id === "" ? "apps" : (CATEGORY_ICONS[c.slug] ?? "pricetag")} size={26} color={on ? colors.onPrimary : colors.primary} />
+            </View>
+            <Text variant="caption" numberOfLines={2} style={{ textAlign: "center", color: on ? colors.primary : colors.textPrimary, fontWeight: on ? "700" : "500" }}>{c.name}</Text>
+          </PressableScale>
+        );
+      })}
+    </ScrollView>
   );
 }

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, View } from "react-native";
 import { Button, Chip, ChipRow, EmptyState } from "@/design-system/components";
 import { useTheme } from "@/design-system/theme";
-import { ListingCard } from "@/features/catalog/components";
+import { CategoryRail, ListingGridCard } from "@/features/catalog/components";
 import { useCategories, useDebounced, useFeed } from "@/features/catalog/hooks";
 import { useActiveMembership } from "@/features/communities/useActiveMembership";
 
@@ -54,6 +54,8 @@ export default function ExploreScreen() {
     <FlatList
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3, gap: spacing.lg, flexGrow: 1 }}
+      columnWrapperStyle={{ gap: spacing.md }}
+      numColumns={2}
       data={items}
       contentInsetAdjustmentBehavior="automatic"
       keyExtractor={(l) => l.id}
@@ -64,16 +66,13 @@ export default function ExploreScreen() {
       refreshing={feed.isRefetching && !feed.isFetchingNextPage}
       ListHeaderComponent={
         <View style={{ gap: spacing.sm, paddingBottom: spacing.sm }}>
+          <CategoryRail categories={categories} selectedId={categoryId} onSelect={setCategoryId} allLabel={t("catalog.allCategories")} />
           <ChipRow>
             <Chip label={t("catalog.today")} selected={today} onPress={() => setToday((v) => !v)} />
-            <Chip label={t("catalog.allCategories")} selected={categoryId === null} onPress={() => setCategoryId(null)} />
-            {categories.map((c) => (
-              <Chip key={c.id} label={c.name} selected={categoryId === c.id} onPress={() => setCategoryId(categoryId === c.id ? null : c.id)} />
-            ))}
           </ChipRow>
         </View>
       }
-      renderItem={({ item }) => <ListingCard listing={item} onPress={() => router.push({ pathname: "/listing/[id]", params: { id: item.id } })} />}
+      renderItem={({ item }) => <ListingGridCard listing={item} onPress={() => router.push({ pathname: "/listing/[id]", params: { id: item.id } })} />}
       ListEmptyComponent={
         feed.isLoading ? <ActivityIndicator /> :
         feed.isError ? <EmptyState title={t("catalog.loadError")} body=""><Button label={t("common.retry")} onPress={() => void feed.refetch()} /></EmptyState> :

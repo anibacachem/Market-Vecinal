@@ -143,7 +143,7 @@ export function Card({ children, onPress }: { children: ReactNode; onPress?: () 
   const { colors, radii, spacing, isDark } = useTheme();
   const style: ViewStyle = {
     backgroundColor: colors.surface, borderRadius: radii.xl, padding: spacing.lg, gap: spacing.sm,
-    ...(isDark ? {} : { shadowColor: "#3B2A1D", shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 }),
+    ...(isDark ? {} : { shadowColor: "#1D1B2E", shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 }),
   };
   return onPress ? <PressableScale onPress={onPress} accessibilityRole="button" style={style}>{children}</PressableScale> : <View style={style}>{children}</View>;
 }

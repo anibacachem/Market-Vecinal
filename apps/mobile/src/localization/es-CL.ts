@@ -1,6 +1,7 @@
 export const esCL = {
   common: { continue: "Continuar", cancel: "Cancelar", retry: "Reintentar", loading: "Cargando…", genericError: "Algo salió mal. Intenta de nuevo." },
   auth: {
+    tagline: "Tu marketplace vecinal",
     title: "Entra a tu comunidad",
     subtitle: "Te enviaremos un código a tu correo. Sin contraseñas.",
     email: "Correo electrónico",

@@ -13,7 +13,7 @@ import { ChatError, startConversation } from "@/features/chat/repository";
 export default function NewOrderScreen() {
   const { listingId } = useLocalSearchParams<{ listingId: string }>();
   const { t } = useTranslation();
-  const { spacing } = useTheme();
+  const { colors, spacing } = useTheme();
   const { data: l, isLoading } = useListing(listingId);
   const request = useRequestOrder();
   const [quantity, setQuantity] = useState("1");
@@ -71,7 +71,7 @@ export default function NewOrderScreen() {
           <Text variant="headline">{total === null ? t("orders.toAgree") : formatMoney(total, l.currency.trim())}</Text>
         </View>
       </Card>
-      {error ? <Text style={{ color: "#B42318" }} accessibilityRole="alert">{error}</Text> : null}
+      {error ? <Text style={{ color: colors.error }} accessibilityRole="alert">{error}</Text> : null}
       <Button label={t("orders.submit")} onPress={submit} loading={request.isPending} haptic="success" />
       <Button label={t("common.cancel")} variant="ghost" onPress={() => router.back()} />
     </Screen>

@@ -1,13 +1,15 @@
 import { authorActions, isAvailableToday, type ListingStatus } from "@nuva/domain";
-import { router } from "expo-router";
+import { Stack, router } from "expo-router";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, View } from "react-native";
-import { Badge, Button, Card, EmptyState, Screen, Text } from "@/design-system/components";
+import { Badge, Button, EmptyState, IconButton, PressableScale, Screen, Text } from "@/design-system/components";
 import { useTheme } from "@/design-system/theme";
-import { usePriceLabel } from "@/features/catalog/components";
+import { ListingPhoto, usePriceLabel } from "@/features/catalog/components";
 import { useAvailableToday, useMyListings, useRenew, useSetStatus } from "@/features/catalog/hooks";
 import type { ListingWithMedia } from "@/features/catalog/repository";
 import { CatalogError } from "@/features/catalog/repository";
+import { showMenu, type MenuOption } from "@/features/chat/menu";
 
 const ACTION_LABEL: Partial<Record<ListingStatus, string>> = { paused: "mine.pause", active: "mine.resume", sold: "mine.markSold", archived: "mine.archive" };
 
@@ -19,6 +21,10 @@ export default function MyListingsScreen() {
   const setStatus = useSetStatus();
   const renew = useRenew();
   const today = useAvailableToday();
+  const headerOptions = useMemo(
+    () => ({ headerRight: () => <IconButton name="add-circle" label={t("mine.create")} onPress={() => router.push("/listing/edit")} /> }),
+    [t],
+  );
 
   const onError = (e: unknown) => {
     const code = e instanceof CatalogError ? e.code : "default";
@@ -29,37 +35,44 @@ export default function MyListingsScreen() {
     if (status === "archived") Alert.alert(t("mine.confirmArchive"), undefined, [{ text: t("common.cancel"), style: "cancel" }, { text: t("mine.archive"), style: "destructive", onPress: run }]);
     else run();
   };
+  const openMenu = (l: ListingWithMedia) => {
+    const onToday = isAvailableToday(l);
+    const opts: MenuOption[] = [];
+    if (["draft", "active", "paused", "out_of_stock", "reserved"].includes(l.status)) opts.push({ label: t("mine.edit"), onPress: () => router.push({ pathname: "/listing/edit", params: { id: l.id } }) });
+    if (l.status === "active") opts.push({ label: onToday ? t("mine.todayOff") : t("mine.todayOn"), onPress: () => today.mutate({ id: l.id, on: !onToday }, { onError }) });
+    if (["expired", "active", "paused"].includes(l.status)) opts.push({ label: t("mine.renew"), onPress: () => renew.mutate(l.id, { onError }) });
+    for (const s of authorActions(l.status)) opts.push({ label: t(ACTION_LABEL[s] ?? "mine.edit"), destructive: s === "archived", onPress: () => change(l, s) });
+    showMenu(l.title, opts, t("common.cancel"));
+  };
 
   return (
     <Screen>
-      <Button label={t("mine.create")} onPress={() => router.push("/listing/edit")} />
+      <Stack.Screen options={headerOptions} />
       {isLoading ? <ActivityIndicator /> : null}
       {isError ? <Button label={t("common.retry")} variant="ghost" onPress={() => void refetch()} /> : null}
-      {!isLoading && !isError && data.length === 0 ? <EmptyState title={t("mine.empty")} body={t("placeholders.publish")} /> : null}
-      {data.map((l) => {
-        const onToday = isAvailableToday(l);
-        return (
-          <Card key={l.id}>
-            <Text variant="subtitle" onPress={() => router.push({ pathname: "/listing/[id]", params: { id: l.id } })} accessibilityRole="link">{l.title}</Text>
+      {!isLoading && !isError && data.length === 0 ? (
+        <EmptyState title={t("mine.empty")} body={t("placeholders.publish")}>
+          <Button label={t("mine.create")} onPress={() => router.push("/listing/edit")} />
+        </EmptyState>
+      ) : null}
+      {data.map((l) => (
+        <PressableScale
+          key={l.id}
+          accessibilityRole="button"
+          accessibilityLabel={l.title}
+          scaleTo={0.98}
+          onPress={() => router.push({ pathname: "/listing/[id]", params: { id: l.id } })}
+          style={{ flexDirection: "row", gap: spacing.md, alignItems: "center" }}
+        >
+          <View style={{ width: 84 }}><ListingPhoto path={l.photos[0]} height={84} /></View>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text variant="headline" numberOfLines={2}>{l.title}</Text>
             <Text secondary>{price(l)}</Text>
-            <Badge label={t(`catalog.status.${l.status}`)} tone={l.status === "active" ? "success" : "warning"} />
-            <View style={{ gap: spacing.sm }}>
-              {l.status === "draft" || l.status === "active" || l.status === "paused" || l.status === "out_of_stock" || l.status === "reserved" ? (
-                <Button label={t("mine.edit")} variant="ghost" onPress={() => router.push({ pathname: "/listing/edit", params: { id: l.id } })} />
-              ) : null}
-              {l.status === "active" ? (
-                <Button label={onToday ? t("mine.todayOff") : t("mine.todayOn")} variant="ghost" onPress={() => today.mutate({ id: l.id, on: !onToday }, { onError })} />
-              ) : null}
-              {(l.status === "expired" || l.status === "active" || l.status === "paused") ? (
-                <Button label={t("mine.renew")} variant="ghost" onPress={() => renew.mutate(l.id, { onError })} />
-              ) : null}
-              {authorActions(l.status).map((s) => (
-                <Button key={s} label={t(ACTION_LABEL[s] ?? "mine.edit")} variant="ghost" onPress={() => change(l, s)} />
-              ))}
-            </View>
-          </Card>
-        );
-      })}
+            <View style={{ flexDirection: "row" }}><Badge label={t(`catalog.status.${l.status}`)} tone={l.status === "active" ? "success" : "warning"} /></View>
+          </View>
+          <IconButton name="ellipsis-horizontal-circle" label={l.title} onPress={() => openMenu(l)} />
+        </PressableScale>
+      ))}
     </Screen>
   );
 }

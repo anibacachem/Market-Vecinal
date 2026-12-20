@@ -48,7 +48,7 @@ Desarrollo hecho con IA: priorizar patrones consistentes, una feature de referen
 - Alcance: todo menos pagos. Cierre de venta como **pedido/reserva dentro de la app** (chat interno, estados, confirmación mutua, calificación), sin mover dinero; pago acordado en persona (efectivo/transferencia/link externo). Pago con tarjeta: fase posterior, arquitectura desacoplada.
 - Acceso: código/QR con auto-aprobación por defecto; aprobación manual opcional por comunidad. **El administrador del edificio no debe recibir trabajo extra**; Nuva opera y modera; líderes vecinales voluntarios opcionales.
 - Monetización: plan **por comunidad** por tramos de viviendas; gratis en validación; entitlements en servidor.
-- Login: email+OTP, Apple, Google. Marca: Nuva, estilo Urban Local (terracota). Comida: declaración + alérgenos + aviso legal.
+- Login: email+OTP, Apple, Google. Marca: Nuva, estilo lila pastel + blanco (cambio 2026-12-19; antes terracota). Comida: declaración + alérgenos + aviso legal.
 
 ## Estado y comandos
 Fase 0 hecha (ver `README.md` y `docs/product/ROADMAP_Y_BACKLOG.md`). Comandos desde la raíz: `pnpm typecheck`, `pnpm test`, `pnpm test:db`. pnpm vive en `~/.local/bin` (agregar al PATH). Para una feature nueva, copiar el patrón de `apps/mobile/src/features/communities` (pantalla → hook → repositorio con zod → RPC/RLS) y su prueba de aislamiento en `supabase/tests`. En Expo, instalar siempre con `pnpm exec expo install` y consultar la documentación oficial de la versión (SDK 58) antes de usar APIs.
