@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Badge, Button, Card, IconButton, NavBar, PressableScale, Text, haptic } from "@/design-system/components";
+import { centered } from "@/design-system/layout";
 import { useTheme } from "@/design-system/theme";
 import { useSession } from "@/features/auth/SessionProvider";
 import { showMenu } from "@/features/chat/menu";
@@ -204,7 +205,7 @@ export default function ChatScreen() {
         inverted
         data={messages}
         keyExtractor={(m) => String(m.id)}
-        contentContainerStyle={{ padding: spacing.lg, gap: spacing.sm }}
+        contentContainerStyle={{ padding: spacing.lg, gap: spacing.sm, ...centered() }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         onEndReachedThreshold={0.3}

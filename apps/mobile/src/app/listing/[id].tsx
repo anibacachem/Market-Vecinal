@@ -17,7 +17,8 @@ import { ChatError } from "@/features/chat/repository";
 
 function Gallery({ paths }: { paths: string[] }) {
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
+  const { width: full } = useWindowDimensions();
+  const width = Math.min(full, 640);
   const [page, setPage] = useState(0);
   const { data } = useSignedUrls(paths);
   if (paths.length === 0) return <View style={{ width, height: width * 0.8, backgroundColor: colors.surfaceMuted }} />;

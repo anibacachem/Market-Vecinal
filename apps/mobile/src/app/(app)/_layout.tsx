@@ -1,4 +1,5 @@
 import { NativeTabs } from "expo-router/native-tabs";
+import { Platform } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/design-system/theme";
 import { useInbox } from "@/features/chat/hooks";
@@ -10,7 +11,12 @@ export default function AppTabs() {
   const { data: inbox = [] } = useInbox();
   const unread = inbox.reduce((n, c) => n + c.unread, 0);
   return (
-    <NativeTabs tintColor={colors.primary}>
+    <NativeTabs
+      tintColor={colors.primary}
+      {...(Platform.OS === "android"
+        ? { backgroundColor: colors.background, iconColor: colors.textSecondary, indicatorColor: colors.primarySoft, labelStyle: { color: colors.textPrimary }, labelVisibilityMode: "labeled" as const }
+        : {})}
+    >
       <NativeTabs.Trigger name="(explore)">
         <NativeTabs.Trigger.Icon sf={{ default: "safari", selected: "safari.fill" }} />
         <NativeTabs.Trigger.Label>{t("tabs.explore")}</NativeTabs.Trigger.Label>

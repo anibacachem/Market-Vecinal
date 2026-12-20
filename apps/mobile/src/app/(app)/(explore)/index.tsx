@@ -2,7 +2,8 @@ import { Stack, router } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, View } from "react-native";
-import { Button, Chip, ChipRow, EmptyState } from "@/design-system/components";
+import { Button, Chip, ChipRow, EmptyState, ScreenTitle } from "@/design-system/components";
+import { centered, GRID_MAX, useLayout } from "@/design-system/layout";
 import { useTheme } from "@/design-system/theme";
 import { CategoryRail, ListingGridCard } from "@/features/catalog/components";
 import { useCategories, useDebounced, useFeed } from "@/features/catalog/hooks";
@@ -11,6 +12,7 @@ import { useActiveMembership } from "@/features/communities/useActiveMembership"
 export default function ExploreScreen() {
   const { t } = useTranslation();
   const { colors, spacing } = useTheme();
+  const { columns, gap } = useLayout();
   const { membership, isLoading: loadingMembership } = useActiveMembership();
   const [text, setText] = useState("");
   const [categoryId, setCategoryId] = useState<string | null>(null);
@@ -53,9 +55,10 @@ export default function ExploreScreen() {
     <Stack.Screen options={headerOptions} />
     <FlatList
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3, gap: spacing.lg, flexGrow: 1 }}
-      columnWrapperStyle={{ gap: spacing.md }}
-      numColumns={2}
+      contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3, gap: spacing.lg, flexGrow: 1, ...centered(GRID_MAX) }}
+      key={columns}
+      columnWrapperStyle={{ gap }}
+      numColumns={columns}
       data={items}
       contentInsetAdjustmentBehavior="automatic"
       keyExtractor={(l) => l.id}
@@ -66,6 +69,7 @@ export default function ExploreScreen() {
       refreshing={feed.isRefetching && !feed.isFetchingNextPage}
       ListHeaderComponent={
         <View style={{ gap: spacing.sm, paddingBottom: spacing.sm }}>
+          <ScreenTitle>{membership.community.name}</ScreenTitle>
           <CategoryRail categories={categories} selectedId={categoryId} onSelect={setCategoryId} allLabel={t("catalog.allCategories")} />
           <ChipRow>
             <Chip label={t("catalog.today")} selected={today} onPress={() => setToday((v) => !v)} />

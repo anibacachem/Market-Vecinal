@@ -2,7 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, isAvailableToday } from "@nuva/domain";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
-import { ScrollView, View, useWindowDimensions } from "react-native";
+import { ScrollView, View } from "react-native";
+import { useLayout } from "@/design-system/layout";
 import { Badge, PressableScale, Text } from "@/design-system/components";
 import { useTheme } from "@/design-system/theme";
 import { useFavoriteIds, useSignedUrls, useToggleFavorite } from "./hooks";
@@ -93,9 +94,8 @@ export function ListingCard({ listing, onPress }: { listing: ListingWithMedia; o
 export function ListingGridCard({ listing, onPress }: { listing: ListingWithMedia; onPress: () => void }) {
   const { t } = useTranslation();
   const { colors, radii, spacing } = useTheme();
-  const { width } = useWindowDimensions();
+  const { cardWidth: size } = useLayout();
   const price = usePriceLabel();
-  const size = (width - spacing.lg * 2 - spacing.md) / 2;
   const soldOut = listing.status === "out_of_stock" || (listing.stock !== null && listing.stock <= 0);
   const today = isAvailableToday(listing);
   return (
@@ -135,6 +135,8 @@ export function CategoryRail({ categories, selectedId, onSelect, allLabel }: {
   categories: { id: string; slug: string; name: string }[]; selectedId: string | null; onSelect: (id: string | null) => void; allLabel: string;
 }) {
   const { colors, spacing } = useTheme();
+  const { isTablet } = useLayout();
+  const dot = isTablet ? 76 : 62;
   const items = [{ id: "", slug: "all", name: allLabel }, ...categories];
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.md, paddingVertical: spacing.xs, paddingRight: spacing.lg }}>
@@ -149,10 +151,10 @@ export function CategoryRail({ categories, selectedId, onSelect, allLabel }: {
             haptic="light"
             scaleTo={0.92}
             onPress={() => onSelect(c.id === "" ? null : on ? null : c.id)}
-            style={{ width: 72, alignItems: "center", gap: 6 }}
+            style={{ width: dot + 10, alignItems: "center", gap: 6 }}
           >
-            <View style={{ width: 62, height: 62, borderRadius: 31, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.primary : colors.primarySoft }}>
-              <Ionicons name={c.id === "" ? "apps" : (CATEGORY_ICONS[c.slug] ?? "pricetag")} size={26} color={on ? colors.onPrimary : colors.primary} />
+            <View style={{ width: dot, height: dot, borderRadius: dot / 2, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.primary : colors.primarySoft }}>
+              <Ionicons name={c.id === "" ? "apps" : (CATEGORY_ICONS[c.slug] ?? "pricetag")} size={isTablet ? 32 : 26} color={on ? colors.onPrimary : colors.primary} />
             </View>
             <Text variant="caption" numberOfLines={2} style={{ textAlign: "center", color: on ? colors.primary : colors.textPrimary, fontWeight: on ? "700" : "500" }}>{c.name}</Text>
           </PressableScale>

@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, View } from "react-native";
 import { Badge, Button, Chip, ChipRow, EmptyState, PressableScale, Screen, Text } from "@/design-system/components";
+import { Platform } from "react-native";
+import { ScreenTitle } from "@/design-system/components";
 import { useTheme } from "@/design-system/theme";
 import { useSession } from "@/features/auth/SessionProvider";
 import { useMyOrders } from "@/features/chat/hooks";
@@ -16,7 +18,7 @@ export default function MyOrdersScreen() {
   const { data = [], isLoading, isError, refetch } = useMyOrders();
   const [tab, setTab] = useState<"buyer" | "seller">("buyer");
   const headerOptions = useMemo(
-    () => ({ headerShown: true, title: t("orders.title"), headerLargeTitle: true, headerTransparent: true, headerShadowVisible: false, headerBackButtonDisplayMode: "minimal" as const, headerTintColor: colors.primary }),
+    () => ({ headerShown: true, title: Platform.OS === "ios" ? "" : t("orders.title"), headerTransparent: Platform.OS === "ios", headerShadowVisible: false, headerBackButtonDisplayMode: "minimal" as const, headerTintColor: colors.primary }),
     [t, colors.primary],
   );
   const list = data.filter((o) => (tab === "buyer" ? o.buyer_id === me : o.seller_id === me));
@@ -48,6 +50,7 @@ export default function MyOrdersScreen() {
   return (
     <Screen>
       <Stack.Screen options={headerOptions} />
+      <ScreenTitle>{t("orders.title")}</ScreenTitle>
       <ChipRow>
         <Chip label={t("orders.mine")} selected={tab === "buyer"} onPress={() => setTab("buyer")} />
         <Chip label={t("orders.sales")} selected={tab === "seller"} onPress={() => setTab("seller")} />

@@ -1,6 +1,7 @@
 import * as Haptics from "expo-haptics";
 import { BlurView } from "expo-blur";
 import { useRef, useState, type ReactNode } from "react";
+import { centered } from "./layout";
 import {
   ActivityIndicator, Animated, Platform, Pressable, ScrollView, Switch, Text as RNText, TextInput, View,
   type PressableProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle,
@@ -64,7 +65,7 @@ export function PressableScale({
 /* ───────────── Pantalla ───────────── */
 export function Screen({ children, scroll = true, title }: { children: ReactNode; scroll?: boolean; title?: string }) {
   const { colors, spacing } = useTheme();
-  const style = { flexGrow: 1, padding: spacing.lg, paddingBottom: spacing.xxl * 2, gap: spacing.lg };
+  const style = { flexGrow: 1, padding: spacing.lg, paddingBottom: spacing.xxl * 2, gap: spacing.lg, ...centered() };
   const body = (
     <>
       {title ? <Text variant="largeTitle" accessibilityRole="header">{title}</Text> : null}
@@ -84,6 +85,12 @@ export function Screen({ children, scroll = true, title }: { children: ReactNode
   ) : (
     <View style={[{ flex: 1, backgroundColor: colors.background }, style]}>{body}</View>
   );
+}
+
+/** Título grande dentro del contenido. Solo en iOS: en Android la cabecera nativa ya muestra el título de la pestaña. */
+export function ScreenTitle({ children }: { children: string }) {
+  if (Platform.OS !== "ios") return null;
+  return <Text variant="largeTitle" accessibilityRole="header">{children}</Text>;
 }
 
 /* ───────────── Botones ───────────── */
