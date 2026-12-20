@@ -274,6 +274,14 @@ export const esCL = {
   },
   appearance: { title: "Apariencia", light: "Claro", dark: "Oscuro", system: "Automático" },
   profileMenu: { orders: "Mis pedidos", listings: "Mis publicaciones", terms: "Términos y privacidad", account: "Cuenta", community: "Comunidad" },
+  notices: {
+    warning: { title: "Recibiste una advertencia", body: "Revisamos un reporte sobre tu actividad en la comunidad. Te pedimos cumplir las normas de convivencia para seguir usando Nuva." },
+    listing_removed: { title: "Retiramos una publicación tuya", body: "La publicación no cumple las normas de la comunidad, por eso ya no se muestra a tus vecinos." },
+    about: "Sobre: {{title}}",
+    note: "Mensaje del equipo: {{note}}",
+    more: "Tienes {{count}} aviso(s) más.",
+    ack: "Entendido",
+  },
   tabs: { explore: "Explorar", favorites: "Favoritos", publish: "Publicar", messages: "Mensajes", profile: "Perfil" },
   placeholders: {
     soon: "Próximamente",

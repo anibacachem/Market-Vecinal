@@ -1,5 +1,11 @@
 # Changelog
 
+## Correcciones de prueba en dispositivos (2026-12-20)
+- Avisos de moderación: advertir o retirar una publicación ahora entrega un aviso al vecino (migración 0007, tabla `user_notices`; no revela quién reportó).
+- Perfil mostraba la comunidad duplicada: la lista de membresías no filtraba por usuario.
+- Pedidos: las filas de chips ya no se estiran dentro del scroll. Mensajes/Explorar: el spinner solo aparece al tirar para actualizar.
+- iOS: sin cabecera vacía en pestañas (título grande en el contenido). Android: iconos de pestañas (Material).
+
 ## [Formulario, multicategoría y lectura admin] 2026-12-20
 ### Añadido
 - Selectores desplegables (hoja inferior nativa) para categoría, tipo, precio y estado; categoría con selección múltiple (hasta 3 del mismo tipo).

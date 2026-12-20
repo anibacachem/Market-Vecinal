@@ -139,7 +139,7 @@ export function CategoryRail({ categories, selectedId, onSelect, allLabel }: {
   const dot = isTablet ? 76 : 62;
   const items = [{ id: "", slug: "all", name: allLabel }, ...categories];
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.md, paddingVertical: spacing.xs, paddingRight: spacing.lg }}>
+    <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.md, paddingVertical: spacing.xs, paddingRight: spacing.lg }}>
       {items.map((c) => {
         const on = (c.id === "" && selectedId === null) || c.id === selectedId;
         return (

@@ -4,6 +4,7 @@ import { ActivityIndicator, FlatList, View } from "react-native";
 import { Avatar, Badge, Button, EmptyState, PressableScale, ScreenTitle, Text } from "@/design-system/components";
 import { centered } from "@/design-system/layout";
 import { useTheme } from "@/design-system/theme";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { useInbox } from "@/features/chat/hooks";
 
 function timeLabel(iso: string): string {
@@ -17,7 +18,8 @@ function timeLabel(iso: string): string {
 export default function MessagesScreen() {
   const { t } = useTranslation();
   const { colors, spacing } = useTheme();
-  const { data = [], isLoading, isError, refetch, isRefetching } = useInbox();
+  const { data = [], isLoading, isError, refetch, } = useInbox();
+  const pull = usePullToRefresh(refetch);
   return (
     <FlatList
       style={{ backgroundColor: colors.background }}
@@ -26,8 +28,8 @@ export default function MessagesScreen() {
       ListHeaderComponent={<ScreenTitle>{t("chat.inboxTitle")}</ScreenTitle>}
       data={data}
       keyExtractor={(c) => c.id}
-      onRefresh={() => void refetch()}
-      refreshing={isRefetching}
+      onRefresh={pull.onRefresh}
+      refreshing={pull.refreshing}
       renderItem={({ item }) => {
         const preview = item.last_kind === "system" ? t(`chat.system.${item.last_body}`, { defaultValue: "" }) : (item.last_body ?? "");
         return (

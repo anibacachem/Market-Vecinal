@@ -11,9 +11,12 @@ export class BackendFailure extends Error {
 }
 
 export async function listMyMemberships(): Promise<MembershipRow[]> {
+  // Las reglas de lectura dejan ver membresías de vecinos de la misma comunidad: se filtra por el usuario actual.
+  const { data: auth } = await supabase.auth.getUser();
   const { data, error } = await supabase
     .from("memberships")
     .select("id, role, status, community:communities(id, name, type, city, currency)")
+    .eq("user_id", auth.user?.id ?? "")
     .order("created_at", { ascending: false });
   if (error) throw new BackendFailure(parseBackendError(error.message) ?? "unknown");
   return z.array(membershipRowSchema).parse(data);

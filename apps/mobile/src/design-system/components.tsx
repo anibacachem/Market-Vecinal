@@ -88,9 +88,14 @@ export function Screen({ children, scroll = true, title }: { children: ReactNode
 }
 
 /** Título grande dentro del contenido. Solo en iOS: en Android la cabecera nativa ya muestra el título de la pestaña. */
-export function ScreenTitle({ children }: { children: string }) {
+export function ScreenTitle({ children, right }: { children: string; right?: ReactNode }) {
   if (Platform.OS !== "ios") return null;
-  return <Text variant="largeTitle" accessibilityRole="header">{children}</Text>;
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+      <Text variant="largeTitle" accessibilityRole="header" style={{ flexShrink: 1 }}>{children}</Text>
+      {right}
+    </View>
+  );
 }
 
 /* ───────────── Botones ───────────── */
@@ -247,7 +252,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
 export function ChipRow({ children }: { children: ReactNode }) {
   const { spacing } = useTheme();
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.xs }}>
+    <ScrollView horizontal style={{ flexGrow: 0 }} showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: spacing.xs }}>
       {children}
     </ScrollView>
   );

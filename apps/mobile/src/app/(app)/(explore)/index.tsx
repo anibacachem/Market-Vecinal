@@ -5,6 +5,8 @@ import { ActivityIndicator, FlatList, View } from "react-native";
 import { Button, Chip, ChipRow, EmptyState, ScreenTitle } from "@/design-system/components";
 import { centered, GRID_MAX, useLayout } from "@/design-system/layout";
 import { useTheme } from "@/design-system/theme";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
+import { NoticeBanner } from "@/features/notices/NoticeBanner";
 import { CategoryRail, ListingGridCard } from "@/features/catalog/components";
 import { useCategories, useDebounced, useFeed } from "@/features/catalog/hooks";
 import { useActiveMembership } from "@/features/communities/useActiveMembership";
@@ -20,6 +22,7 @@ export default function ExploreScreen() {
   const query = useDebounced(text);
   const { data: categories = [] } = useCategories();
   const feed = useFeed({ query, categoryId, availableToday: today });
+  const pull = usePullToRefresh(feed.refetch);
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
   const filtering = query !== "" || categoryId !== null || today;
 
@@ -65,11 +68,12 @@ export default function ExploreScreen() {
       keyboardShouldPersistTaps="handled"
       onEndReachedThreshold={0.5}
       onEndReached={() => { if (feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage(); }}
-      onRefresh={() => void feed.refetch()}
-      refreshing={feed.isRefetching && !feed.isFetchingNextPage}
+      onRefresh={pull.onRefresh}
+      refreshing={pull.refreshing}
       ListHeaderComponent={
         <View style={{ gap: spacing.sm, paddingBottom: spacing.sm }}>
           <ScreenTitle>{membership.community.name}</ScreenTitle>
+          <NoticeBanner />
           <CategoryRail categories={categories} selectedId={categoryId} onSelect={setCategoryId} allLabel={t("catalog.allCategories")} />
           <ChipRow>
             <Chip label={t("catalog.today")} selected={today} onPress={() => setToday((v) => !v)} />

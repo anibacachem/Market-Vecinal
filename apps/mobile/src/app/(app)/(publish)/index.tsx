@@ -48,7 +48,7 @@ export default function MyListingsScreen() {
   return (
     <Screen>
       <Stack.Screen options={headerOptions} />
-      <ScreenTitle>{t("mine.title")}</ScreenTitle>
+      <ScreenTitle right={<IconButton name="add-circle" label={t("mine.create")} onPress={() => router.push("/listing/edit")} />}>{t("mine.title")}</ScreenTitle>
       {isLoading ? <ActivityIndicator /> : null}
       {isError ? <Button label={t("common.retry")} variant="ghost" onPress={() => void refetch()} /> : null}
       {!isLoading && !isError && data.length === 0 ? (

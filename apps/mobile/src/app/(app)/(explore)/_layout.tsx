@@ -3,5 +3,5 @@ import { TabStack } from "@/components/TabStack";
 
 export default function Layout() {
   const { t } = useTranslation();
-  return <TabStack title={t("tabs.explore")} />;
+  return <TabStack title={t("tabs.explore")} iosHeader />;
 }
