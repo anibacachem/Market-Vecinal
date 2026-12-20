@@ -1,5 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
+import { Icon } from "./Icon";
 import { Modal, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PressableScale, Text, haptic } from "./components";
@@ -52,7 +52,7 @@ export function SelectField<T extends string>(props: Single<T> | Multi<T>) {
         style={{ minHeight: 50, borderRadius: radii.md, paddingHorizontal: spacing.lg, backgroundColor: colors.background, borderWidth: props.error ? 2 : 1, borderColor: props.error ? colors.error : colors.outline, flexDirection: "row", alignItems: "center", gap: spacing.sm }}
       >
         <Text numberOfLines={1} style={{ flex: 1, color: labels.length ? colors.textPrimary : colors.textSecondary }}>{text}</Text>
-        <Ionicons name="chevron-expand" size={20} color={colors.textSecondary} />
+        <Icon name="chevron-expand" size={20} color={colors.textSecondary} />
       </PressableScale>
       {props.error ? <Text variant="footnote" style={{ color: colors.error, marginLeft: spacing.xs }} accessibilityRole="alert">{props.error}</Text> : null}
 
@@ -77,7 +77,7 @@ export function SelectField<T extends string>(props: Single<T> | Multi<T>) {
                   style={{ minHeight: 54, paddingHorizontal: spacing.lg, flexDirection: "row", alignItems: "center", gap: spacing.md, opacity: o.disabled ? 0.4 : 1, borderBottomWidth: i === props.options.length - 1 ? 0 : 0.5, borderBottomColor: colors.separator }}
                 >
                   <Text style={{ flex: 1, fontWeight: on ? "600" : "400" }}>{o.label}</Text>
-                  {on ? <Ionicons name="checkmark" size={22} color={colors.primary} /> : null}
+                  {on ? <Icon name="checkmark" size={22} color={colors.primary} /> : null}
                 </PressableScale>
               );
             })}

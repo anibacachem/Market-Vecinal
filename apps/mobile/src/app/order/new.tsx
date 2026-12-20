@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "@/design-system/Icon";
 import { formatMoney, paymentMethodsFor, type PaymentMethod } from "@nuva/domain";
 import { orderRequestSchema } from "@nuva/validation";
 import { router, useLocalSearchParams } from "expo-router";
@@ -61,7 +62,7 @@ export default function NewOrderScreen() {
   const stepBtn = (name: "remove" | "add", disabled: boolean, onPress: () => void, label: string) => (
     <PressableScale accessibilityRole="button" accessibilityLabel={label} disabled={disabled} haptic="light" scaleTo={0.85} onPress={onPress}
       style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center", opacity: disabled ? 0.4 : 1 }}>
-      <Ionicons name={name} size={22} color={colors.primary} />
+      <Icon name={name} size={22} color={colors.primary} />
     </PressableScale>
   );
 
@@ -106,9 +107,9 @@ export default function NewOrderScreen() {
             return (
               <PressableScale key={m} accessibilityRole="radio" accessibilityState={{ selected: on }} haptic="light" scaleTo={0.98} onPress={() => setMethod(m)}
                 style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md, borderRadius: 16, backgroundColor: on ? colors.primarySoft : colors.surface, borderWidth: 1.5, borderColor: on ? colors.primary : "transparent" }}>
-                <Ionicons name={METHOD_ICON[m]} size={24} color={colors.primary} />
+                <Icon name={METHOD_ICON[m]} size={24} color={colors.primary} />
                 <Text style={{ flex: 1, fontWeight: on ? "600" : "400" }}>{t(`orders.methods.${m}`)}</Text>
-                <Ionicons name={on ? "radio-button-on" : "radio-button-off"} size={22} color={on ? colors.primary : colors.textSecondary} />
+                <Icon name={on ? "radio-button-on" : "radio-button-off"} size={22} color={on ? colors.primary : colors.textSecondary} />
               </PressableScale>
             );
           })}

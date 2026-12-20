@@ -1,3 +1,5 @@
+import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "./Icon";
 import * as Haptics from "expo-haptics";
 import { BlurView } from "expo-blur";
 import { useRef, useState, type ReactNode } from "react";
@@ -259,7 +261,6 @@ export function SwitchRow({ label, value, onValueChange }: { label: string; valu
 }
 
 /* ───────────── Barra de navegación propia (translúcida) ───────────── */
-import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -271,7 +272,7 @@ export function NavBar({ title, subtitle, right, onBack }: { title: string; subt
       <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><GlassBackground /></View>
       <View style={{ minHeight: 52, flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.sm, gap: spacing.xs }}>
         <PressableScale accessibilityRole="button" accessibilityLabel="Volver" onPress={onBack ?? (() => router.back())} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name="chevron-back" size={28} color={colors.primary} />
+          <Icon name="chevron-back" size={28} color={colors.primary} />
         </PressableScale>
         <View style={{ flex: 1 }}>
           <Text variant="headline" numberOfLines={1} accessibilityRole="header">{title}</Text>
@@ -287,7 +288,7 @@ export function IconButton({ name, label, onPress }: { name: keyof typeof Ionico
   const { colors } = useTheme();
   return (
     <PressableScale accessibilityRole="button" accessibilityLabel={label} onPress={onPress} scaleTo={0.88} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
-      <Ionicons name={name} size={24} color={colors.primary} />
+      <Icon name={name} size={24} color={colors.primary} />
     </PressableScale>
   );
 }

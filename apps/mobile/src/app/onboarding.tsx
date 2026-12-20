@@ -1,5 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { Icon } from "@/design-system/Icon";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -25,7 +25,7 @@ export default function OnboardingScreen() {
         {points.map((p, i) => (
           <View key={p.title} style={{ flexDirection: "row", gap: spacing.md, alignItems: "flex-start" }}>
             <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: colors.fill, alignItems: "center", justifyContent: "center" }}>
-              <Ionicons name={ICONS[i] ?? "star"} size={24} color={colors.primary} />
+              <Icon name={ICONS[i] ?? "star"} size={24} color={colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text variant="headline">{p.title}</Text>
@@ -35,7 +35,7 @@ export default function OnboardingScreen() {
         ))}
       </View>
       <PressableScale accessibilityRole="checkbox" accessibilityState={{ checked: ok }} haptic="light" onPress={() => setOk(!ok)} scaleTo={0.98} style={{ flexDirection: "row", gap: spacing.md, alignItems: "center", minHeight: 44 }}>
-        <Ionicons name={ok ? "checkmark-circle" : "ellipse-outline"} size={28} color={ok ? colors.primary : colors.textSecondary} />
+        <Icon name={ok ? "checkmark-circle" : "ellipse-outline"} size={28} color={ok ? colors.primary : colors.textSecondary} />
         <Text style={{ flex: 1 }}>{t("onboarding.accept")}</Text>
       </PressableScale>
       <Button label={t("onboarding.terms")} variant="ghost" onPress={() => router.push("/terms")} />

@@ -1,5 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
+import { Icon } from "@/design-system/Icon";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, View } from "react-native";
@@ -29,7 +29,7 @@ export default function RateScreen() {
       <View accessibilityRole="adjustable" accessibilityLabel={t("rating.score")} accessibilityValue={{ min: 1, max: 5, now: score }} style={{ flexDirection: "row", gap: spacing.sm, justifyContent: "center" }}>
         {[1, 2, 3, 4, 5].map((n) => (
           <PressableScale key={n} accessibilityRole="button" accessibilityLabel={`${n}`} haptic="light" scaleTo={0.8} onPress={() => setScore(n)} style={{ padding: spacing.xs }}>
-            <Ionicons name={n <= score ? "star" : "star-outline"} size={48} color={n <= score ? colors.primary : colors.textSecondary} />
+            <Icon name={n <= score ? "star" : "star-outline"} size={48} color={n <= score ? colors.primary : colors.textSecondary} />
           </PressableScale>
         ))}
       </View>

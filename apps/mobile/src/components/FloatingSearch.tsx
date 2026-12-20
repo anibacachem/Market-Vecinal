@@ -1,5 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
 import { router, useSegments } from "expo-router";
+import { Icon } from "@/design-system/Icon";
 import { useEffect, useRef, useState, type ElementRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Keyboard, LayoutAnimation, Platform, Pressable, TextInput, View } from "react-native";
@@ -53,7 +53,7 @@ export function FloatingSearch() {
         <PressableScale accessibilityRole="button" accessibilityLabel={t("catalog.searchOpen")} onPress={expand}
           style={{ width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, alignItems: "center", justifyContent: "center", ...glass }}>
           <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><GlassBackground /></View>
-          <Ionicons name="search" size={24} color={text ? colors.primary : colors.textPrimary} />
+          <Icon name="search" size={24} color={text ? colors.primary : colors.textPrimary} />
         {text ? <View style={{ position: "absolute", top: 12, right: 12, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary }} /> : null}
         </PressableScale>
       </View>
@@ -66,7 +66,7 @@ export function FloatingSearch() {
     <View pointerEvents="box-none" style={{ position: "absolute", left: spacing.lg, right: spacing.lg, bottom, flexDirection: "row", gap: spacing.sm, alignItems: "center" }}>
       <View style={{ flex: 1, height: CIRCLE, borderRadius: CIRCLE / 2, flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.lg, gap: spacing.sm, ...glass }}>
         <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><GlassBackground /></View>
-        <Ionicons name="search" size={22} color={colors.textPrimary} />
+        <Icon name="search" size={22} color={colors.textPrimary} />
         <TextInput
           ref={input}
           autoFocus
@@ -83,14 +83,14 @@ export function FloatingSearch() {
         />
         {text ? (
           <PressableScale accessibilityRole="button" accessibilityLabel={t("catalog.searchClear")} onPress={() => { setText(""); input.current?.focus(); }} hitSlop={10}>
-            <Ionicons name="close-circle" size={22} color={colors.textSecondary} />
+            <Icon name="close-circle" size={22} color={colors.textSecondary} />
           </PressableScale>
         ) : null}
       </View>
       <PressableScale accessibilityRole="button" accessibilityLabel={t("catalog.searchClose")} onPress={dismiss}
         style={{ width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, alignItems: "center", justifyContent: "center", ...glass }}>
         <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><GlassBackground /></View>
-        <Ionicons name="close" size={24} color={colors.textPrimary} />
+        <Icon name="close" size={24} color={colors.textPrimary} />
       </PressableScale>
     </View>
     </>

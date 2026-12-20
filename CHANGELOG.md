@@ -1,5 +1,9 @@
 # Changelog
 
+## Barra sin etiquetas e iconos minimalistas (2026-12-20)
+- Barra de pestañas flotante sin etiquetas en iOS y Android (el nombre sigue disponible para lectores de pantalla); Explorar pasa a icono de casa.
+- Iconos de trazo redondeado y minimalista en toda la app mediante `design-system/Icon` (Feather, con MaterialCommunity para comida/ropa/mascotas); los rellenos activos (corazón, estrella) se mantienen.
+
 ## Filtros reducidos y favorito en la imagen (2026-12-20)
 - Explorar: al desplazarse hacia abajo los filtros pasan a una versión reducida (círculos pequeños y chips) que aparece con animación suave y queda siempre visible bajo la cabecera.
 - Detalle de publicación: el botón de favoritos pasa a la esquina inferior derecha de la imagen.

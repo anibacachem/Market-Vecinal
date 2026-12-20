@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "@/design-system/Icon";
 import { formatMoney, isAvailableToday } from "@nuva/domain";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
@@ -47,10 +48,10 @@ export function FavoriteButton({ listing, overlay }: { listing: Pick<ListingWith
     >
       {overlay ? (
         <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: "rgba(255,255,255,0.92)", alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name={on ? "heart" : "heart-outline"} size={20} color={on ? colors.primary : "#3D3A57"} />
+          <Icon name={on ? "heart" : "heart-outline"} size={20} color={on ? colors.primary : "#3D3A57"} />
         </View>
       ) : (
-        <Ionicons name={on ? "heart" : "heart-outline"} size={25} color={on ? colors.primary : colors.textSecondary} />
+        <Icon name={on ? "heart" : "heart-outline"} size={25} color={on ? colors.primary : colors.textSecondary} />
       )}
     </PressableScale>
   );
@@ -154,7 +155,7 @@ export function CategoryRail({ categories, selectedId, onSelect, allLabel }: {
             style={{ width: dot + 10, alignItems: "center", gap: 6 }}
           >
             <View style={{ width: dot, height: dot, borderRadius: dot / 2, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.primary : colors.primarySoft }}>
-              <Ionicons name={c.id === "" ? "apps" : (CATEGORY_ICONS[c.slug] ?? "pricetag")} size={isTablet ? 32 : 26} color={on ? colors.onPrimary : colors.primary} />
+              <Icon name={c.id === "" ? "apps" : (CATEGORY_ICONS[c.slug] ?? "pricetag")} size={isTablet ? 32 : 26} color={on ? colors.onPrimary : colors.primary} />
             </View>
             <Text variant="caption" numberOfLines={2} style={{ textAlign: "center", color: on ? colors.primary : colors.textPrimary, fontWeight: on ? "700" : "500" }}>{c.name}</Text>
           </PressableScale>
@@ -179,7 +180,7 @@ export function CompactFilters({ categories, selectedId, onSelect, allLabel, chi
           <PressableScale key={c.id || "all"} accessibilityRole="button" accessibilityLabel={c.name} accessibilityState={{ selected: on }} haptic="light" scaleTo={0.9}
             onPress={() => onSelect(c.id === "" ? null : on ? null : c.id)}
             style={{ width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.primary : colors.primarySoft }}>
-            <Ionicons name={c.id === "" ? "apps" : (CATEGORY_ICONS[c.slug] ?? "pricetag")} size={20} color={on ? colors.onPrimary : colors.primary} />
+            <Icon name={c.id === "" ? "apps" : (CATEGORY_ICONS[c.slug] ?? "pricetag")} size={20} color={on ? colors.onPrimary : colors.primary} />
           </PressableScale>
         );
       })}

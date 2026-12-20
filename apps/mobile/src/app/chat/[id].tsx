@@ -1,5 +1,5 @@
-import { Ionicons } from "@expo/vector-icons";
 import { formatMoney, orderActions, type OrderStatus } from "@nuva/domain";
+import { Icon } from "@/design-system/Icon";
 import type { MessageRow, OrderRow } from "@nuva/validation";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -195,7 +195,7 @@ export default function ChatScreen() {
             <Text variant="subhead" numberOfLines={1} style={{ fontWeight: "600" }}>{listing.title}</Text>
             <Text variant="footnote" style={{ color: colors.primary, fontWeight: "700" }}>{price(listing)}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+          <Icon name="chevron-forward" size={18} color={colors.textSecondary} />
         </PressableScale>
       ) : null}
       {order ? <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.sm }}><OrderPanel order={order} me={me} rated={rated.includes(order.id)} /></View> : null}
@@ -239,7 +239,7 @@ export default function ChatScreen() {
           style={{ flex: 1, minHeight: 44, maxHeight: 120, borderRadius: 22, paddingHorizontal: spacing.lg, paddingTop: 12, paddingBottom: 12, backgroundColor: colors.primarySoft, color: colors.textPrimary, fontSize: 17 }}
         />
         <PressableScale accessibilityRole="button" accessibilityLabel={t("chat.send")} onPress={submit} disabled={!text.trim() || blocked} scaleTo={0.88} style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: text.trim() && !blocked ? colors.primary : colors.fill }}>
-          <Ionicons name="arrow-up" size={22} color={text.trim() && !blocked ? colors.onPrimary : colors.textSecondary} />
+          <Icon name="arrow-up" size={22} color={text.trim() && !blocked ? colors.onPrimary : colors.textSecondary} />
         </PressableScale>
       </View>
     </KeyboardAvoidingView>

@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Icon } from "@/design-system/Icon";
 import { ALLERGEN_CODES, allowedTypesForKind, formatAllergens, isAllergenCode, LISTING_CONDITIONS, LISTING_PRICINGS, MAX_PHOTOS, type ListingType } from "@nuva/domain";
 import { listingFormSchema, toListingColumns, type ListingFormInput, type ListingFormValues } from "@nuva/validation";
 import { Stack, router, useLocalSearchParams } from "expo-router";
@@ -6,7 +7,6 @@ import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, ScrollView, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 import { Button, Card, GlassBackground, PressableScale, Screen, SwitchRow, Text, TextField } from "@/design-system/components";
@@ -141,7 +141,7 @@ export default function ListingEditScreen() {
           {total < MAX_PHOTOS ? (
             <PressableScale accessibilityRole="button" accessibilityLabel={t("listingForm.addPhotos")} haptic="light" scaleTo={0.95} onPress={() => void addPhotos()}
               style={{ width: 112, height: 112, borderRadius: radii.lg, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center", gap: 4, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.primary }}>
-              <Ionicons name="camera" size={28} color={colors.primary} />
+              <Icon name="camera" size={28} color={colors.primary} />
               <Text variant="caption" style={{ color: colors.primary, fontWeight: "700" }}>{t("listingForm.addPhotos")}</Text>
             </PressableScale>
           ) : null}
@@ -151,7 +151,7 @@ export default function ListingEditScreen() {
               {ph.uri ? <Image source={{ uri: ph.uri }} style={{ flex: 1 }} contentFit="cover" accessibilityIgnoresInvertColors /> : null}
               {i === 0 ? <View style={{ position: "absolute", left: 6, bottom: 6, backgroundColor: colors.primary, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 }}><Text variant="caption" style={{ color: colors.onPrimary, fontWeight: "700" }}>{t("listingForm.cover")}</Text></View> : null}
               <PressableScale accessibilityRole="button" accessibilityLabel={t("listingForm.removePhoto")} onPress={ph.remove} scaleTo={0.85} style={{ position: "absolute", top: 4, right: 4, width: 28, height: 28, borderRadius: 14, backgroundColor: "rgba(29,27,46,0.65)", alignItems: "center", justifyContent: "center" }}>
-                <Ionicons name="close" size={16} color="#fff" />
+                <Icon name="close" size={16} color="#fff" />
               </PressableScale>
             </View>
           ))}
