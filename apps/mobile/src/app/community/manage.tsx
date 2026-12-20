@@ -18,7 +18,7 @@ export default function ManageCommunityScreen() {
   const revoke = useRevokeMembership(communityId);
   const invite = useCreateInvite();
   const [code, setCode] = useState<string | null>(null);
-  const headerOptions = useMemo(() => ({ headerShown: true, title: t("manage.title"), headerBackButtonDisplayMode: "minimal" as const, headerTransparent: Platform.OS === "ios", headerShadowVisible: false }), [t]);
+  const headerOptions = useMemo(() => ({ headerShown: true, title: t("manage.title"), headerBackButtonDisplayMode: "minimal" as const, headerTransparent: Platform.OS === "ios", headerShadowVisible: false, headerLargeTitle: Platform.OS === "ios", headerLargeTitleShadowVisible: false, headerLargeStyle: { backgroundColor: "transparent" } }), [t]);
   const pending = members.filter((m) => m.status === "pending");
   const active = members.filter((m) => m.status === "active");
   const onError = () => Alert.alert(t("manage.error"));

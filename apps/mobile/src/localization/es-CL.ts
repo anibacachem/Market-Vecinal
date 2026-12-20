@@ -46,7 +46,7 @@ export const esCL = {
   },
   catalog: {
     searchPlaceholder: "Busca productos o servicios",
-    searchOpen: "Buscar",
+    searchOpen: "Buscar", searchHintTitle: "¿Qué buscas hoy?", searchHintBody: "Escribe arriba para buscar productos o servicios de tus vecinos.",
     noResultsFor: "No hay resultados para “{{query}}”",
     resultsFor: "Resultados para “{{query}}”",
     searchClear: "Borrar búsqueda",

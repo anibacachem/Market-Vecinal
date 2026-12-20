@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, View } from "react-native";
 import { Button, Chip, ChipRow, EmptyState, Text } from "@/design-system/components";
 import { centered, GRID_MAX, useLayout } from "@/design-system/layout";
 import { useTheme } from "@/design-system/theme";
+import { hasSearchTab } from "@/components/nativeSearch";
 import { useSearch } from "@/stores/search";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { NoticeBanner } from "@/features/notices/NoticeBanner";
@@ -18,6 +19,7 @@ export default function ExploreScreen() {
   const { columns, gap } = useLayout();
   const { membership, isLoading: loadingMembership } = useActiveMembership();
   const text = useSearch((st) => st.text);
+  const setText = useSearch((st) => st.setText);
   const query = useDebounced(text.trim());
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [today, setToday] = useState(false);
@@ -28,7 +30,23 @@ export default function ExploreScreen() {
   const filtering = query !== "" || categoryId !== null || today;
 
   const communityName = membership?.community?.name;
-  const titleOptions = useMemo(() => ({ title: communityName ?? t("tabs.explore") }), [communityName, t]);
+  // Buscador nativo en la cabecera (iOS < 26 y Android). En iOS 26+ la búsqueda es la pestaña de sistema.
+  const titleOptions = useMemo(
+    () => ({
+      title: communityName ?? t("tabs.explore"),
+      ...(hasSearchTab ? {} : {
+        headerSearchBarOptions: {
+          placeholder: t("catalog.searchPlaceholder"),
+          autoCapitalize: "none" as const,
+          hideWhenScrolling: false,
+          onChangeText: (e: { nativeEvent: { text: string } }) => setText(e.nativeEvent.text),
+          onCancelButtonPress: () => setText(""),
+          onClose: () => setText(""),
+        },
+      }),
+    }),
+    [communityName, t, setText],
+  );
 
   if (loadingMembership) return <View style={{ flex: 1, justifyContent: "center", backgroundColor: colors.background }}><ActivityIndicator /></View>;
 

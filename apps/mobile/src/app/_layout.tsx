@@ -4,7 +4,7 @@ import { Image } from "expo-image";
 import { Stack, router, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ThemeProvider, useTheme } from "@/design-system/theme";
 import { SessionProvider, useSession } from "@/features/auth/SessionProvider";
@@ -15,7 +15,7 @@ configureForegroundNotifications();
 
 function RootNavigator() {
   const { session, loading } = useSession();
-  const { colors, isDark } = useTheme();
+  const { colors, isDark, reduceMotion } = useTheme();
   const { ready, accepted, load } = useTerms();
   useEffect(() => { void load(); }, [load]);
   const pathname = usePathname();
@@ -45,33 +45,39 @@ function RootNavigator() {
   return (
     <>
     <StatusBar style={isDark ? "light" : "dark"} />
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{
+      headerShown: false,
+      // Transición suave en todas las pantallas; con "reducir movimiento" se usa un fundido.
+      animation: reduceMotion ? "fade" : Platform.OS === "android" ? "slide_from_right" : "default",
+      animationDuration: 320,
+      fullScreenGestureEnabled: true,
+    }}>
       <Stack.Protected guard={!!session && !accepted}>
-        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
       </Stack.Protected>
       <Stack.Protected guard={!!session && accepted}>
-        <Stack.Screen name="(app)" />
-        <Stack.Screen name="join" options={{ presentation: "modal" }} />
-        <Stack.Screen name="scan" options={{ presentation: "fullScreenModal" }} />
+        <Stack.Screen name="(app)" options={{ animation: "fade" }} />
+        <Stack.Screen name="join" options={{ presentation: "modal", animation: reduceMotion ? "fade" : "slide_from_bottom" }} />
+        <Stack.Screen name="scan" options={{ presentation: "fullScreenModal", animation: "fade" }} />
         <Stack.Screen name="listing/[id]" />
-        <Stack.Screen name="listing/edit" options={{ presentation: "modal" }} />
+        <Stack.Screen name="listing/edit" options={{ presentation: "modal", animation: reduceMotion ? "fade" : "slide_from_bottom" }} />
         <Stack.Screen name="chat/[id]" />
-        <Stack.Screen name="order/new" options={{ presentation: "modal" }} />
+        <Stack.Screen name="order/new" options={{ presentation: "modal", animation: reduceMotion ? "fade" : "slide_from_bottom" }} />
         <Stack.Screen name="orders" />
-        <Stack.Screen name="rate" options={{ presentation: "modal" }} />
-        <Stack.Screen name="report" options={{ presentation: "modal" }} />
+        <Stack.Screen name="rate" options={{ presentation: "modal", animation: reduceMotion ? "fade" : "slide_from_bottom" }} />
+        <Stack.Screen name="report" options={{ presentation: "modal", animation: reduceMotion ? "fade" : "slide_from_bottom" }} />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="wanted/index" />
-        <Stack.Screen name="wanted/new" options={{ presentation: "modal" }} />
+        <Stack.Screen name="wanted/new" options={{ presentation: "modal", animation: reduceMotion ? "fade" : "slide_from_bottom" }} />
         <Stack.Screen name="wanted/[id]" />
         <Stack.Screen name="seller/[id]" />
         <Stack.Screen name="community/manage" />
       </Stack.Protected>
       <Stack.Protected guard={!!session}>
-        <Stack.Screen name="terms" options={{ presentation: "modal" }} />
+        <Stack.Screen name="terms" options={{ presentation: "modal", animation: reduceMotion ? "fade" : "slide_from_bottom" }} />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
-        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(auth)" options={{ animation: "fade" }} />
       </Stack.Protected>
     </Stack>
     </>

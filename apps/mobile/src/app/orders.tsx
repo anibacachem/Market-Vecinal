@@ -17,7 +17,7 @@ export default function MyOrdersScreen() {
   const { data = [], isLoading, isError, refetch } = useMyOrders();
   const [tab, setTab] = useState<"buyer" | "seller">("buyer");
   const headerOptions = useMemo(
-    () => ({ headerShown: true, title: t("orders.title"), headerTransparent: Platform.OS === "ios", headerShadowVisible: false, headerBackButtonDisplayMode: "minimal" as const, headerTintColor: colors.primary }),
+    () => ({ headerShown: true, title: t("orders.title"), headerTransparent: Platform.OS === "ios", headerShadowVisible: false, headerLargeTitle: Platform.OS === "ios", headerLargeTitleShadowVisible: false, headerLargeStyle: { backgroundColor: "transparent" }, headerBackButtonDisplayMode: "minimal" as const, headerTintColor: colors.primary }),
     [t, colors.primary],
   );
   const list = data.filter((o) => (tab === "buyer" ? o.buyer_id === me : o.seller_id === me));

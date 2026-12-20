@@ -15,7 +15,7 @@ export default function WantedListScreen() {
   const headerOptions = useMemo(
     () => ({
       headerShown: true, title: t("wanted.title"), headerBackButtonDisplayMode: "minimal" as const,
-      headerTransparent: Platform.OS === "ios", headerShadowVisible: false,
+      headerTransparent: Platform.OS === "ios", headerShadowVisible: false, headerLargeTitle: Platform.OS === "ios", headerLargeTitleShadowVisible: false, headerLargeStyle: { backgroundColor: "transparent" },
       headerRight: () => <IconButton name="add-circle" label={t("wanted.create")} onPress={() => router.push("/wanted/new")} />,
     }),
     [t],
