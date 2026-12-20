@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { useFreshOnReturn } from "@/hooks/useFreshOnReturn";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, View } from "react-native";
 import { Avatar, Badge, Button, EmptyState, PressableScale, Text } from "@/design-system/components";
@@ -16,12 +17,14 @@ function timeLabel(iso: string): string {
 }
 
 export default function MessagesScreen() {
+  const fresh = useFreshOnReturn();
   const { t } = useTranslation();
   const { colors, spacing } = useTheme();
   const { data = [], isLoading, isError, refetch, } = useInbox();
   const pull = usePullToRefresh(refetch);
   return (
     <FlatList
+      key={fresh}
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3, gap: spacing.sm, flexGrow: 1, ...centered() }}
       contentInsetAdjustmentBehavior="automatic"

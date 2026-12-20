@@ -1,5 +1,6 @@
 import { authorActions, isAvailableToday, type ListingStatus } from "@nuva/domain";
 import { Stack, router } from "expo-router";
+import { useFreshOnReturn } from "@/hooks/useFreshOnReturn";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, View } from "react-native";
@@ -14,6 +15,7 @@ import { showMenu, type MenuOption } from "@/features/chat/menu";
 const ACTION_LABEL: Partial<Record<ListingStatus, string>> = { paused: "mine.pause", active: "mine.resume", sold: "mine.markSold", archived: "mine.archive" };
 
 export default function MyListingsScreen() {
+  const fresh = useFreshOnReturn();
   const { t } = useTranslation();
   const { spacing } = useTheme();
   const { data = [], isLoading, isError, refetch } = useMyListings();
@@ -46,7 +48,7 @@ export default function MyListingsScreen() {
   };
 
   return (
-    <Screen>
+    <Screen resetKey={fresh}>
       <Stack.Screen options={headerOptions} />
       {isLoading ? <ActivityIndicator /> : null}
       {isError ? <Button label={t("common.retry")} variant="ghost" onPress={() => void refetch()} /> : null}

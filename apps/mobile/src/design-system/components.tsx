@@ -65,7 +65,7 @@ export function PressableScale({
 }
 
 /* ───────────── Pantalla ───────────── */
-export function Screen({ children, scroll = true, title }: { children: ReactNode; scroll?: boolean; title?: string }) {
+export function Screen({ children, scroll = true, title, resetKey }: { children: ReactNode; scroll?: boolean; title?: string; resetKey?: number }) {
   const { colors, spacing } = useTheme();
   const style = { flexGrow: 1, padding: spacing.lg, paddingBottom: spacing.xxl * 2, gap: spacing.lg, ...centered() };
   const body = (
@@ -76,6 +76,7 @@ export function Screen({ children, scroll = true, title }: { children: ReactNode
   );
   return scroll ? (
     <ScrollView
+      key={resetKey}
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={style}
       contentInsetAdjustmentBehavior="automatic"
