@@ -3,14 +3,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Animated, FlatList, Platform, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, Chip, ChipRow, EmptyState, GlassBackground, Text } from "@/design-system/components";
+import { Button, Chip, ChipRow, CrystalBackground, EmptyState, Text } from "@/design-system/components";
 import { centered, GRID_MAX, useLayout } from "@/design-system/layout";
 import { useTheme } from "@/design-system/theme";
 import { hasHeaderSearch } from "@/components/nativeSearch";
 import { useSearch } from "@/stores/search";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { NoticeBanner } from "@/features/notices/NoticeBanner";
-import { CategoryRail, CompactFilters, ListingGridCard } from "@/features/catalog/components";
+import { CategoryRail, CompactFilters, ListingGridCard, MoreFiltersPopover } from "@/features/catalog/components";
 import { useCategories, useDebounced, useFeed } from "@/features/catalog/hooks";
 import { useActiveMembership } from "@/features/communities/useActiveMembership";
 
@@ -31,6 +31,8 @@ export default function ExploreScreen() {
   const insets = useSafeAreaInsets();
   const { reduceMotion } = useTheme();
   const [compact, setCompact] = useState(false);
+  const [more, setMore] = useState(false);
+  const barTop = Platform.OS === "ios" ? insets.top + (parseFloat(String(Platform.Version)) >= 26 ? 54 : 44) : 0;
   const headerH = useRef(150);
   const base = useRef<number | null>(null); // posición de reposo (en iOS es negativa por la cabecera grande)
   const list = useRef<FlatList>(null);
@@ -122,13 +124,20 @@ export default function ExploreScreen() {
     />
     <Animated.View
       pointerEvents={compact ? "auto" : "none"}
-      style={{ position: "absolute", left: 0, right: 0, top: Platform.OS === "ios" ? insets.top + (parseFloat(String(Platform.Version)) >= 26 ? 54 : 44) : 0, overflow: "hidden", opacity: anim,
+      style={{ position: "absolute", left: 0, right: 0, top: barTop, overflow: "hidden", opacity: anim,
         transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [-12, 0] }) }] }}>
-      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><GlassBackground /></View>
+      <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><CrystalBackground /></View>
       <CompactFilters
         categories={categories} selectedId={categoryId} onSelect={setCategoryId} allLabel={t("catalog.allCategories")}
-        moreLabel={t("catalog.allFilters")} onMore={() => list.current?.scrollToOffset({ offset: base.current ?? 0, animated: true })} />
+        moreLabel={t("catalog.allFilters")} onMore={() => setMore(true)} />
     </Animated.View>
+    <MoreFiltersPopover
+      visible={more} top={barTop + 60} onClose={() => setMore(false)}
+      categories={categories.slice(4)} selectedId={categoryId} onSelect={(id) => { setCategoryId(id); setMore(false); }}
+      chips={[
+        { label: t("catalog.today"), icon: "time-outline", selected: today, onPress: () => { setToday((v) => !v); setMore(false); } },
+        { label: t("wanted.title"), icon: "chatbubble-outline", selected: false, onPress: () => { setMore(false); router.push("/wanted"); } },
+      ]} />
     </>
   );
 }

@@ -20,7 +20,7 @@ export function TabStack({ title }: { title: string }) {
       headerLargeStyle: { backgroundColor: "transparent" },
       headerLargeTitleStyle: { color: colors.textPrimary },
       headerTransparent: glass,
-      headerBlurEffect: isDark ? ("systemChromeMaterialDark" as const) : ("systemChromeMaterialLight" as const),
+      headerBlurEffect: isDark ? ("systemUltraThinMaterialDark" as const) : ("systemUltraThinMaterialLight" as const),
       headerShadowVisible: false,
       headerStyle: glass ? undefined : { backgroundColor: colors.background },
       headerTintColor: colors.primary,

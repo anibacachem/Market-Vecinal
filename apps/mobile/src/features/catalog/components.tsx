@@ -3,9 +3,9 @@ import { Icon } from "@/design-system/Icon";
 import { formatMoney, isAvailableToday } from "@nuva/domain";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
-import { ScrollView, View } from "react-native";
+import { Modal, Pressable, ScrollView, View } from "react-native";
 import { useLayout } from "@/design-system/layout";
-import { Badge, GlassBackground, PressableScale, Text } from "@/design-system/components";
+import { Badge, CrystalBackground, GlassBackground, PressableScale, Text } from "@/design-system/components";
 import { useTheme } from "@/design-system/theme";
 import { useFavoriteIds, useSignedUrls, useToggleFavorite } from "./hooks";
 import type { ListingWithMedia } from "./repository";
@@ -195,5 +195,36 @@ export function CompactFilters({ categories, selectedId, onSelect, allLabel, onM
         <Icon name="add" size={22} color={colors.primary} />
       </PressableScale>
     </View>
+  );
+}
+
+/** Ventanita flotante con el resto de categorías y filtros rápidos (la abre el botón "+" de la barra reducida). */
+export function MoreFiltersPopover({ visible, top, onClose, categories, selectedId, onSelect, chips }: {
+  visible: boolean; top: number; onClose: () => void;
+  categories: { id: string; slug: string; name: string }[]; selectedId: string | null; onSelect: (id: string | null) => void;
+  chips: { label: string; icon: React.ComponentProps<typeof Icon>["name"]; selected: boolean; onPress: () => void }[];
+}) {
+  const { colors, spacing } = useTheme();
+  const rows = [
+    ...categories.map((c) => ({ key: c.id, label: c.name, icon: (CATEGORY_ICONS[c.slug] ?? "pricetag") as React.ComponentProps<typeof Icon>["name"], selected: c.id === selectedId, onPress: () => onSelect(c.id === selectedId ? null : c.id) })),
+    ...chips.map((c) => ({ key: c.label, ...c })),
+  ];
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={onClose} style={{ flex: 1 }}>
+        <View style={{ position: "absolute", top, right: spacing.lg, width: 250, maxHeight: "60%", borderRadius: 22, overflow: "hidden", borderWidth: 1, borderColor: colors.separator, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 8 }}>
+          <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><CrystalBackground /></View>
+          <ScrollView contentContainerStyle={{ padding: spacing.sm }}>
+            {rows.map((r) => (
+              <PressableScale key={r.key} accessibilityRole="button" accessibilityState={{ selected: r.selected }} accessibilityLabel={r.label} onPress={r.onPress} scaleTo={0.97}
+                style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: 14, minHeight: 48, backgroundColor: r.selected ? colors.primarySoft : "transparent" }}>
+                <Icon name={r.icon} size={20} color={colors.primary} />
+                <Text style={{ flex: 1, fontWeight: r.selected ? "700" : "500" }}>{r.label}</Text>
+              </PressableScale>
+            ))}
+          </ScrollView>
+        </View>
+      </Pressable>
+    </Modal>
   );
 }

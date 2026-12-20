@@ -185,6 +185,13 @@ export function Row({ label, detail, onPress, destructive, last, right }: { labe
 }
 
 /** Barra translúcida (material): el contenido se desplaza por debajo. Sólida si el usuario pide reducir transparencia. */
+/** Cristal fino y transparente: el mismo material que usa la cabecera nativa al desplazar. */
+export function CrystalBackground({ style }: { style?: StyleProp<ViewStyle> }) {
+  const { colors, reduceTransparency, isDark } = useTheme();
+  if (reduceTransparency) return <View style={[{ flex: 1, backgroundColor: colors.glassSolid }, style]} />;
+  return <BlurView intensity={90} tint={isDark ? "systemUltraThinMaterialDark" : "systemUltraThinMaterialLight"} style={[{ flex: 1 }, style]} />;
+}
+
 export function GlassBackground({ style }: { style?: StyleProp<ViewStyle> }) {
   const { colors, reduceTransparency, isDark } = useTheme();
   if (reduceTransparency) return <View style={[{ flex: 1, backgroundColor: colors.glassSolid }, style]} />;

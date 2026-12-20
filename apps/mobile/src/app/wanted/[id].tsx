@@ -24,7 +24,7 @@ export default function WantedDetailScreen() {
   const { data: mine = [] } = useMyListings();
   const [message, setMessage] = useState("");
   const [listingId, setListingId] = useState<string | null>(null);
-  const headerOptions = useMemo(() => ({ headerShown: true, title: t("wanted.title"), headerBackButtonDisplayMode: "minimal" as const, headerTransparent: Platform.OS === "ios", headerShadowVisible: false }), [t]);
+  const headerOptions = useMemo(() => ({ headerShown: true, title: t("wanted.title"), headerBackButtonDisplayMode: "minimal" as const, headerTransparent: Platform.OS === "ios", headerBlurEffect: "systemUltraThinMaterial" as const, headerShadowVisible: false }), [t]);
   const myResponse = responses.find((r) => r.responder_id === me);
   const offerable = mine.filter((l) => l.status === "active").map((l) => ({ value: l.id, label: l.title }));
   const onError = (e: unknown) => Alert.alert(t(`wanted.errors.${e instanceof WantedError ? e.code : "default"}`, { defaultValue: t("wanted.errors.default") }));
