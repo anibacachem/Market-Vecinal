@@ -3,8 +3,9 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, View } from "react-native";
-import { Avatar, Button, Row, Screen, Section, Text, TextField } from "@/design-system/components";
+import { Avatar, Button, Chip, ChipRow, Row, Screen, Section, Text, TextField } from "@/design-system/components";
 import { useTheme } from "@/design-system/theme";
+import { useAppearance } from "@/stores/appearance";
 import { useRatingSummary } from "@/features/chat/hooks";
 import { signOut } from "@/features/auth/api";
 import { useSession } from "@/features/auth/SessionProvider";
@@ -16,6 +17,7 @@ export default function ProfileScreen() {
   const { t } = useTranslation();
   const { colors, spacing } = useTheme();
   const { session } = useSession();
+  const appearance = useAppearance();
   const { data: rating } = useRatingSummary(session?.user.id ?? "");
   const { data, isLoading, isError, refetch } = useMemberships();
   const { data: profile } = useMyProfile();
@@ -85,6 +87,16 @@ export default function ProfileScreen() {
         <Row label={t("profileMenu.orders")} onPress={() => router.push("/orders")} />
         <Row label={t("profileMenu.listings")} onPress={() => router.push("/publish")} />
         <Row label={t("profileMenu.terms")} last onPress={() => router.push("/terms")} />
+      </Section>
+
+      <Section title={t("appearance.title")}>
+        <View style={{ padding: spacing.md }}>
+          <ChipRow>
+            {(["light", "dark", "system"] as const).map((m) => (
+              <Chip key={m} label={t(`appearance.${m}`)} selected={appearance.mode === m} onPress={() => void appearance.set(m)} />
+            ))}
+          </ChipRow>
+        </View>
       </Section>
 
       <Section title={t("profileMenu.account")}>

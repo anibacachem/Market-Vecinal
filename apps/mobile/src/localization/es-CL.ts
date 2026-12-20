@@ -250,6 +250,7 @@ export const esCL = {
     ],
   },
   qr: { scan: "Escanear QR", title: "Escanea el código QR", hint: "Apunta la cámara al QR de tu comunidad.", denied: "Necesitamos permiso de cámara para escanear. También puedes escribir el código.", invalid: "Ese QR no es un código de Nuva.", close: "Cerrar" },
+  appearance: { title: "Apariencia", light: "Claro", dark: "Oscuro", system: "Automático" },
   profileMenu: { orders: "Mis pedidos", listings: "Mis publicaciones", terms: "Términos y privacidad", account: "Cuenta", community: "Comunidad" },
   tabs: { explore: "Explorar", favorites: "Favoritos", publish: "Publicar", messages: "Mensajes", profile: "Perfil" },
   placeholders: {

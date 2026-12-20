@@ -1,6 +1,7 @@
 import { darkTheme, lightTheme, radii, spacing, springs, textStyles, typography, type Theme } from "@nuva/design-tokens";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { AccessibilityInfo, useColorScheme } from "react-native";
+import { AccessibilityInfo, Appearance, useColorScheme } from "react-native";
+import { useAppearance } from "@/stores/appearance";
 
 type ThemeValue = {
   colors: Theme;
@@ -32,7 +33,13 @@ function useAccessibilityFlag(read: () => Promise<boolean>, eventName: "reduceMo
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const scheme = useColorScheme();
+  const mode = useAppearance((s) => s.mode);
+  const loadAppearance = useAppearance((s) => s.load);
+  useEffect(() => { void loadAppearance(); }, [loadAppearance]);
+  // Fuerza también los componentes nativos (barra de pestañas, cabeceras, desenfoque).
+  useEffect(() => { Appearance.setColorScheme(mode === "system" ? "unspecified" : mode); }, [mode]);
+  const system = useColorScheme();
+  const scheme = mode === "system" ? system : mode;
   const reduceMotion = useAccessibilityFlag(AccessibilityInfo.isReduceMotionEnabled, "reduceMotionChanged");
   const reduceTransparency = useAccessibilityFlag(AccessibilityInfo.isReduceTransparencyEnabled, "reduceTransparencyChanged");
   const value = useMemo<ThemeValue>(

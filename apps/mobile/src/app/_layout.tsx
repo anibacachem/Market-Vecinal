@@ -11,7 +11,7 @@ import { useTerms } from "@/stores/terms";
 
 function RootNavigator() {
   const { session, loading } = useSession();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { ready, accepted, load } = useTerms();
   useEffect(() => { void load(); }, [load]);
   const pathname = usePathname();
@@ -29,6 +29,8 @@ function RootNavigator() {
     );
   }
   return (
+    <>
+    <StatusBar style={isDark ? "light" : "dark"} />
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!!session && !accepted}>
         <Stack.Screen name="onboarding" />
@@ -52,6 +54,7 @@ function RootNavigator() {
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
     </Stack>
+    </>
   );
 }
 
@@ -62,7 +65,6 @@ export default function RootLayout() {
       <ThemeProvider>
         <QueryClientProvider client={client}>
           <SessionProvider>
-            <StatusBar style="auto" />
             <RootNavigator />
           </SessionProvider>
         </QueryClientProvider>
