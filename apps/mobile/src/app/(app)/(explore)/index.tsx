@@ -37,6 +37,11 @@ export default function ExploreScreen() {
   const base = useRef<number | null>(null); // posición de reposo (en iOS es negativa por la cabecera grande)
   const list = useRef<FlatList>(null);
   const anim = useRef(new Animated.Value(0)).current;
+  const hdr = useRef(new Animated.Value(0)).current; // cristal bajo la cabecera nativa (mismo material que la barra reducida)
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    Animated.timing(hdr, { toValue: scrolled ? 1 : 0, duration: reduceMotion ? 0 : 180, useNativeDriver: true }).start();
+  }, [scrolled, hdr, reduceMotion]);
   useEffect(() => {
     Animated.timing(anim, { toValue: compact ? 1 : 0, duration: reduceMotion ? 0 : 220, useNativeDriver: true }).start();
   }, [compact, anim, reduceMotion]);
@@ -45,6 +50,8 @@ export default function ExploreScreen() {
     if (base.current === null || off < base.current) base.current = off;
     const past = off - base.current > headerH.current - 8;
     setCompact((prev) => (prev === past ? prev : past));
+    const moved = off - base.current > 4;
+    setScrolled((prev) => (prev === moved ? prev : moved));
   };
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
   const filtering = query !== "" || categoryId !== null || today;
@@ -54,6 +61,8 @@ export default function ExploreScreen() {
   const titleOptions = useMemo(
     () => ({
       title: communityName ?? t("tabs.explore"),
+      // iOS: la cabecera queda sin material propio; el cristal lo dibujamos nosotros para que cabecera y barra sean un solo bloque.
+      ...(Platform.OS === "ios" ? { headerBlurEffect: "none" as const } : {}),
       ...(!hasHeaderSearch ? {} : {
         headerSearchBarOptions: {
           placeholder: t("catalog.searchPlaceholder"),
@@ -122,6 +131,11 @@ export default function ExploreScreen() {
       }
       ListFooterComponent={feed.isFetchingNextPage ? <ActivityIndicator /> : undefined}
     />
+    {Platform.OS === "ios" ? (
+      <Animated.View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: barTop, opacity: hdr }}>
+        <CrystalBackground />
+      </Animated.View>
+    ) : null}
     <Animated.View
       pointerEvents={compact ? "auto" : "none"}
       style={{ position: "absolute", left: 0, right: 0, top: barTop, overflow: "hidden", opacity: anim,
