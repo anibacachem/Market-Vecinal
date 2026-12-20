@@ -41,7 +41,7 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Label>{t("tabs.profile")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
-    {Platform.OS === "ios" ? <FloatingSearch /> : null}
+    <FloatingSearch />
     </View>
   );
 }
