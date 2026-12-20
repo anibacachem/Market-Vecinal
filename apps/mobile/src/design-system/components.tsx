@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Icon } from "./Icon";
 import * as Haptics from "expo-haptics";
 import { BlurView } from "expo-blur";
+import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 import { useRef, useState, type ReactNode } from "react";
 import { centered } from "./layout";
 import {
@@ -190,7 +191,8 @@ export function Row({ label, detail, onPress, destructive, last, right }: { labe
 export function CrystalBackground({ style }: { style?: StyleProp<ViewStyle> }) {
   const { colors, reduceTransparency, isDark } = useTheme();
   if (reduceTransparency) return <View style={[{ flex: 1, backgroundColor: colors.glassSolid }, style]} />;
-  // Máxima transparencia: material ultrafino, poco desenfoque y sin velo de color. Cabecera y barra reducida usan exactamente este cristal.
+  // iOS 26+: Liquid Glass real del sistema. Antes de iOS 26 y en Android: desenfoque fino y transparente.
+  if (Platform.OS === "ios" && isLiquidGlassAvailable()) return <GlassView glassEffectStyle="regular" style={[{ flex: 1 }, style]} />;
   return <BlurView intensity={25} tint={isDark ? "systemUltraThinMaterialDark" : "systemUltraThinMaterialLight"} style={[{ flex: 1 }, style]} />;
 }
 
