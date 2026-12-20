@@ -47,7 +47,7 @@ export default function ExploreScreen() {
       key={columns}
       columnWrapperStyle={{ gap }}
       numColumns={columns}
-      data={items}
+      data={feed.isError ? [] : items}
       contentInsetAdjustmentBehavior="automatic"
       keyExtractor={(l) => l.id}
       keyboardShouldPersistTaps="handled"
@@ -71,7 +71,7 @@ export default function ExploreScreen() {
       ListEmptyComponent={
         feed.isLoading ? <ActivityIndicator /> :
         feed.isError ? <EmptyState title={t("catalog.loadError")} body=""><Button label={t("common.retry")} onPress={() => void feed.refetch()} /></EmptyState> :
-        <EmptyState title={filtering ? t("catalog.emptySearchTitle") : t("catalog.emptyFeedTitle")} body={filtering ? t("catalog.emptySearchBody") : t("catalog.emptyFeedBody")}>
+        <EmptyState title={query ? t("catalog.noResultsFor", { query }) : filtering ? t("catalog.emptySearchTitle") : t("catalog.emptyFeedTitle")} body={filtering ? t("catalog.emptySearchBody") : t("catalog.emptyFeedBody")}>
           {!filtering ? <Button label={t("mine.create")} onPress={() => router.push("/listing/edit")} /> : null}
         </EmptyState>
       }
