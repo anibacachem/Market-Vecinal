@@ -25,14 +25,17 @@ export default function RateScreen() {
     });
   return (
     <Screen title={t("rating.title")}>
-      <Text variant="footnote" secondary>{t("rating.score")}</Text>
+      <Text secondary style={{ textAlign: "center" }}>{t("rating.prompt")}</Text>
       <View accessibilityRole="adjustable" accessibilityLabel={t("rating.score")} accessibilityValue={{ min: 1, max: 5, now: score }} style={{ flexDirection: "row", gap: spacing.sm, justifyContent: "center" }}>
         {[1, 2, 3, 4, 5].map((n) => (
           <PressableScale key={n} accessibilityRole="button" accessibilityLabel={`${n}`} haptic="light" scaleTo={0.8} onPress={() => setScore(n)} style={{ padding: spacing.xs }}>
-            <Ionicons name={n <= score ? "star" : "star-outline"} size={44} color={n <= score ? colors.primary : colors.textSecondary} />
+            <Ionicons name={n <= score ? "star" : "star-outline"} size={48} color={n <= score ? colors.primary : colors.textSecondary} />
           </PressableScale>
         ))}
       </View>
+      <Text variant="title2" style={{ textAlign: "center", minHeight: 30, color: colors.primary }} accessibilityLiveRegion="polite">
+        {score > 0 ? t(`rating.labels.${score}`) : " "}
+      </Text>
       <TextField label={t("rating.comment")} value={comment} onChangeText={setComment} multiline maxLength={500} style={{ minHeight: 96, textAlignVertical: "top" }} />
       <Button label={t("rating.submit")} onPress={submit} disabled={score === 0} loading={rate.isPending} />
       <Button label={t("common.cancel")} variant="ghost" onPress={() => router.back()} />

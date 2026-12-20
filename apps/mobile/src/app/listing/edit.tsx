@@ -5,9 +5,11 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Alert, Pressable, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
-import { Button, Chip, ChipRow, Screen, SwitchRow, Text, TextField } from "@/design-system/components";
+import { Button, Card, Chip, ChipRow, GlassBackground, PressableScale, Screen, SwitchRow, Text, TextField } from "@/design-system/components";
 import { useTheme } from "@/design-system/theme";
 import { useSession } from "@/features/auth/SessionProvider";
 import { useCategories, useInvalidateAfterSave, useListing, useSignedUrls } from "@/features/catalog/hooks";
@@ -25,6 +27,7 @@ export default function ListingEditScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { t } = useTranslation();
   const { colors, radii, spacing } = useTheme();
+  const insets = useSafeAreaInsets();
   const { session } = useSession();
   const { membership } = useActiveMembership();
   const communityId = membership?.community?.id ?? "";
@@ -117,83 +120,107 @@ export default function ListingEditScreen() {
   );
   const isDraftLike = !existing || existing.status === "draft" || existing.status === "rejected";
 
+  const label = (text: string) => <Text variant="footnote" secondary style={{ textTransform: "uppercase", letterSpacing: 0.5, marginTop: spacing.sm }}>{text}</Text>;
+  const err = (msg?: string) => (msg ? <Text variant="caption" style={{ color: colors.error }} accessibilityRole="alert">{msg}</Text> : null);
+
   return (
-    <Screen>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={headerOptions} />
-      <Text variant="subtitle">{t("listingForm.category")}</Text>
-      <ChipRow>
-        {categories.map((c) => <Chip key={c.id} label={c.name} selected={categoryId === c.id} onPress={() => { setCategoryId(c.id); setCategoryError(false); }} />)}
-      </ChipRow>
-      {categoryError ? <Text variant="caption" style={{ color: colors.error }} accessibilityRole="alert">{t("listingForm.chooseCategory")}</Text> : null}
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: 140, gap: spacing.md }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">
+        {label(t("listingForm.photos", { count: total, max: MAX_PHOTOS }))}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
+          {total < MAX_PHOTOS ? (
+            <PressableScale accessibilityRole="button" accessibilityLabel={t("listingForm.addPhotos")} haptic="light" scaleTo={0.95} onPress={() => void addPhotos()}
+              style={{ width: 112, height: 112, borderRadius: radii.lg, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center", gap: 4, borderWidth: 1.5, borderStyle: "dashed", borderColor: colors.primary }}>
+              <Ionicons name="camera" size={28} color={colors.primary} />
+              <Text variant="caption" style={{ color: colors.primary, fontWeight: "700" }}>{t("listingForm.addPhotos")}</Text>
+            </PressableScale>
+          ) : null}
+          {[...keptPaths.map((p) => ({ key: p, uri: urls?.[p], remove: () => setRemoved((r) => [...r, p]) })),
+            ...local.map((p, i) => ({ key: p.uri, uri: p.uri, remove: () => setLocal((cur) => cur.filter((_, j) => j !== i)) }))].map((ph, i) => (
+            <View key={ph.key} style={{ width: 112, height: 112, borderRadius: radii.lg, overflow: "hidden", backgroundColor: colors.surfaceMuted }}>
+              {ph.uri ? <Image source={{ uri: ph.uri }} style={{ flex: 1 }} contentFit="cover" accessibilityIgnoresInvertColors /> : null}
+              {i === 0 ? <View style={{ position: "absolute", left: 6, bottom: 6, backgroundColor: colors.primary, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 }}><Text variant="caption" style={{ color: colors.onPrimary, fontWeight: "700" }}>{t("listingForm.cover")}</Text></View> : null}
+              <PressableScale accessibilityRole="button" accessibilityLabel={t("listingForm.removePhoto")} onPress={ph.remove} scaleTo={0.85} style={{ position: "absolute", top: 4, right: 4, width: 28, height: 28, borderRadius: 14, backgroundColor: "rgba(29,27,46,0.65)", alignItems: "center", justifyContent: "center" }}>
+                <Ionicons name="close" size={16} color="#fff" />
+              </PressableScale>
+            </View>
+          ))}
+        </ScrollView>
 
-      <Text variant="subtitle">{t("listingForm.type")}</Text>
-      <ChipRow>
-        {allowedTypesForKind(kind).map((ty) => <Chip key={ty} label={t(`catalog.types.${ty}`)} selected={type === ty} onPress={() => setValue("type", ty, { shouldValidate: true })} />)}
-      </ChipRow>
+        {label(t("listingForm.category"))}
+        <ChipRow>
+          {categories.map((c) => <Chip key={c.id} label={c.name} selected={categoryId === c.id} onPress={() => { setCategoryId(c.id); setCategoryError(false); }} />)}
+        </ChipRow>
+        {categoryError ? err(t("listingForm.chooseCategory")) : null}
 
-      {field("title", t("listingForm.title"), { maxLength: 80 })}
-      {field("description", t("listingForm.description"), { multiline: true, numberOfLines: 4, maxLength: 2000, style: { minHeight: 96, textAlignVertical: "top" } })}
+        {label(t("listingForm.type"))}
+        <ChipRow>
+          {allowedTypesForKind(kind).map((ty) => <Chip key={ty} label={t(`catalog.types.${ty}`)} selected={type === ty} onPress={() => setValue("type", ty, { shouldValidate: true })} />)}
+        </ChipRow>
 
-      <Text variant="subtitle">{t("listingForm.pricing")}</Text>
-      <ChipRow>
-        {LISTING_PRICINGS.filter((p) => type !== "donation" || p === "free").map((p) => (
-          <Chip key={p} label={t(`catalog.pricings.${p}`)} selected={pricing === p} onPress={() => setValue("pricing", p, { shouldValidate: true })} />
-        ))}
-      </ChipRow>
-      {pricing === "fixed" || pricing === "negotiable" ? field("price", t("listingForm.price"), { keyboardType: "number-pad" }) : null}
-      {kind !== "service" ? field("stock", t("listingForm.stock"), { keyboardType: "number-pad" }) : null}
+        <Card>
+          {field("title", t("listingForm.title"), { maxLength: 80 })}
+          {field("description", t("listingForm.description"), { multiline: true, numberOfLines: 4, maxLength: 2000, style: { minHeight: 96, textAlignVertical: "top" } })}
+        </Card>
 
-      {type === "used" ? (
-        <>
-          <Text variant="subtitle">{t("listingForm.condition")}</Text>
-          <ChipRow>
-            {LISTING_CONDITIONS.map((c) => <Chip key={c} label={t(`catalog.condition.${c}`)} selected={watch("condition") === c} onPress={() => setValue("condition", c, { shouldValidate: true })} />)}
-          </ChipRow>
-          {(errors as any).condition?.message ? <Text variant="caption" style={{ color: colors.error }}>{(errors as any).condition.message}</Text> : null}
-        </>
-      ) : null}
+        {label(t("listingForm.pricing"))}
+        <ChipRow>
+          {LISTING_PRICINGS.filter((p) => type !== "donation" || p === "free").map((p) => (
+            <Chip key={p} label={t(`catalog.pricings.${p}`)} selected={pricing === p} onPress={() => setValue("pricing", p, { shouldValidate: true })} />
+          ))}
+        </ChipRow>
+        {pricing === "fixed" || pricing === "negotiable" || kind !== "service" ? (
+          <Card>
+            {pricing === "fixed" || pricing === "negotiable" ? field("price", t("listingForm.price"), { keyboardType: "number-pad" }) : null}
+            {kind !== "service" ? field("stock", t("listingForm.stock"), { keyboardType: "number-pad" }) : null}
+          </Card>
+        ) : null}
 
-      {kind === "food" ? (
-        <>
-          {field("ingredients", t("listingForm.ingredients"), { multiline: true })}
-          {field("allergens", t("listingForm.allergens"))}
-          <Controller control={control} name="allergensDeclared" render={({ field: f }) => <SwitchRow label={t("listingForm.allergensDeclared")} value={!!f.value} onValueChange={f.onChange} />} />
-          {errors.allergensDeclared?.message ? <Text variant="caption" style={{ color: colors.error }} accessibilityRole="alert">{errors.allergensDeclared.message}</Text> : null}
-          <Controller control={control} name="madeToOrder" render={({ field: f }) => <SwitchRow label={t("listingForm.madeToOrder")} value={!!f.value} onValueChange={f.onChange} />} />
-          <Text variant="caption" secondary>{t("catalog.foodNotice")}</Text>
-        </>
-      ) : null}
-      {kind === "service" ? (
-        <>
-          {field("modality", t("listingForm.modality"))}
-          {field("schedule", t("listingForm.schedule"))}
-          {field("durationMinutes", t("listingForm.duration"), { keyboardType: "number-pad" })}
-        </>
-      ) : null}
-      {type === "donation" ? field("pickup", t("listingForm.pickup")) : null}
-      {type === "exchange" ? field("exchangeFor", t("listingForm.exchangeFor")) : null}
-      {field("tags", t("listingForm.tags"), { autoCapitalize: "none" })}
+        {type === "used" ? (
+          <>
+            {label(t("listingForm.condition"))}
+            <ChipRow>
+              {LISTING_CONDITIONS.map((c) => <Chip key={c} label={t(`catalog.condition.${c}`)} selected={watch("condition") === c} onPress={() => setValue("condition", c, { shouldValidate: true })} />)}
+            </ChipRow>
+            {err((errors as any).condition?.message)}
+          </>
+        ) : null}
 
-      <Text variant="subtitle">{t("listingForm.photos", { count: total, max: MAX_PHOTOS })}</Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-        {keptPaths.map((p) => (
-          <Pressable key={p} accessibilityRole="button" accessibilityLabel={t("listingForm.removePhoto")} onPress={() => setRemoved((r) => [...r, p])}
-            style={{ width: 88, height: 88, borderRadius: radii.md, overflow: "hidden", backgroundColor: colors.surfaceMuted }}>
-            {urls?.[p] ? <Image source={{ uri: urls[p] }} style={{ flex: 1 }} contentFit="cover" accessibilityIgnoresInvertColors /> : null}
-          </Pressable>
-        ))}
-        {local.map((p, i) => (
-          <Pressable key={p.uri} accessibilityRole="button" accessibilityLabel={t("listingForm.removePhoto")} onPress={() => setLocal((cur) => cur.filter((_, j) => j !== i))}
-            style={{ width: 88, height: 88, borderRadius: radii.md, overflow: "hidden", backgroundColor: colors.surfaceMuted }}>
-            <Image source={{ uri: p.uri }} style={{ flex: 1 }} contentFit="cover" accessibilityIgnoresInvertColors />
-          </Pressable>
-        ))}
+        {kind === "food" ? (
+          <Card>
+            {field("ingredients", t("listingForm.ingredients"), { multiline: true })}
+            {field("allergens", t("listingForm.allergens"))}
+            <Controller control={control} name="allergensDeclared" render={({ field: f }) => <SwitchRow label={t("listingForm.allergensDeclared")} value={!!f.value} onValueChange={f.onChange} />} />
+            {err(errors.allergensDeclared?.message)}
+            <Controller control={control} name="madeToOrder" render={({ field: f }) => <SwitchRow label={t("listingForm.madeToOrder")} value={!!f.value} onValueChange={f.onChange} />} />
+            <Text variant="caption" secondary>{t("catalog.foodNotice")}</Text>
+          </Card>
+        ) : null}
+        {kind === "service" ? (
+          <Card>
+            {field("modality", t("listingForm.modality"))}
+            {field("schedule", t("listingForm.schedule"))}
+            {field("durationMinutes", t("listingForm.duration"), { keyboardType: "number-pad" })}
+          </Card>
+        ) : null}
+        {type === "donation" ? <Card>{field("pickup", t("listingForm.pickup"))}</Card> : null}
+        {type === "exchange" ? <Card>{field("exchangeFor", t("listingForm.exchangeFor"))}</Card> : null}
+        <Card>{field("tags", t("listingForm.tags"), { autoCapitalize: "none" })}</Card>
+        {err(serverError ?? undefined)}
+      </ScrollView>
+
+      <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingTop: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: Math.max(insets.bottom, spacing.md), borderTopWidth: 0.5, borderTopColor: colors.separator }}>
+        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><GlassBackground /></View>
+        <View style={{ flexDirection: "row", gap: spacing.sm }}>
+          {isDraftLike ? <View style={{ flex: 1 }}><Button label={t("listingForm.saveDraft")} variant="tinted" onPress={handleSubmit(save(false), onInvalid)} loading={busy} /></View> : null}
+          <View style={{ flex: 1 }}>
+            {isDraftLike
+              ? <Button label={t("listingForm.publish")} haptic="success" onPress={handleSubmit(save(true), onInvalid)} loading={busy} />
+              : <Button label={t("listingForm.saved")} haptic="success" onPress={handleSubmit(save(false), onInvalid)} loading={busy} />}
+          </View>
+        </View>
       </View>
-      {total < MAX_PHOTOS ? <Button label={t("listingForm.addPhotos")} variant="ghost" onPress={() => void addPhotos()} /> : null}
-
-      {serverError ? <Text style={{ color: colors.error }} accessibilityRole="alert">{serverError}</Text> : null}
-      {isDraftLike ? <Button label={t("listingForm.publish")} onPress={handleSubmit(save(true), onInvalid)} loading={busy} /> : null}
-      <Button label={isDraftLike ? t("listingForm.saveDraft") : t("listingForm.saved")} variant={isDraftLike ? "ghost" : "primary"} onPress={handleSubmit(save(false), onInvalid)} loading={busy} />
-    </Screen>
+    </View>
   );
 }

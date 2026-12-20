@@ -40,7 +40,7 @@ export function useFeed(filters: Omit<repo.SearchParams, "communityId" | "cursor
   });
 }
 
-export const useListing = (id: string) => useQuery({ queryKey: keys.listing(id), queryFn: () => repo.getListing(id) });
+export const useListing = (id: string) => useQuery({ queryKey: keys.listing(id), queryFn: () => repo.getListing(id), enabled: !!id });
 
 export function useMyListings() {
   const { session } = useSession();
