@@ -35,11 +35,6 @@
           "cameraPermission": "nuvi usa la cámara solo para escanear el QR de invitación de tu comunidad."
         }
       ]
-    ],
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#E9EBF8"
-    }
+    ]
   }
 }
