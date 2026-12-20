@@ -5,10 +5,11 @@ import { ActivityIndicator, FlatList, View } from "react-native";
 import { Button, Chip, ChipRow, EmptyState, ScreenTitle } from "@/design-system/components";
 import { centered, GRID_MAX, useLayout } from "@/design-system/layout";
 import { useTheme } from "@/design-system/theme";
+import { useSearch } from "@/stores/search";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { NoticeBanner } from "@/features/notices/NoticeBanner";
 import { CategoryRail, ListingGridCard } from "@/features/catalog/components";
-import { useCategories, useFeed } from "@/features/catalog/hooks";
+import { useCategories, useDebounced, useFeed } from "@/features/catalog/hooks";
 import { useActiveMembership } from "@/features/communities/useActiveMembership";
 
 export default function ExploreScreen() {
@@ -16,13 +17,15 @@ export default function ExploreScreen() {
   const { colors, spacing } = useTheme();
   const { columns, gap } = useLayout();
   const { membership, isLoading: loadingMembership } = useActiveMembership();
+  const text = useSearch((st) => st.text);
+  const query = useDebounced(text.trim());
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [today, setToday] = useState(false);
   const { data: categories = [] } = useCategories();
-  const feed = useFeed({ query: "", categoryId, availableToday: today });
+  const feed = useFeed({ query, categoryId, availableToday: today });
   const pull = usePullToRefresh(feed.refetch);
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
-  const filtering = categoryId !== null || today;
+  const filtering = query !== "" || categoryId !== null || today;
 
   if (loadingMembership) return <View style={{ flex: 1, justifyContent: "center", backgroundColor: colors.background }}><ActivityIndicator /></View>;
 
@@ -48,6 +51,7 @@ export default function ExploreScreen() {
       contentInsetAdjustmentBehavior="automatic"
       keyExtractor={(l) => l.id}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       onEndReachedThreshold={0.5}
       onEndReached={() => { if (feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage(); }}
       onRefresh={pull.onRefresh}

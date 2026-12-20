@@ -46,6 +46,9 @@ export const esCL = {
   },
   catalog: {
     searchPlaceholder: "Busca productos o servicios",
+    searchOpen: "Buscar",
+    searchClear: "Borrar búsqueda",
+    searchClose: "Cerrar búsqueda",
     allCategories: "Todo",
     today: "Disponible hoy",
     emptyFeedTitle: "Aún no hay publicaciones",
@@ -282,7 +285,6 @@ export const esCL = {
     more: "Tienes {{count}} aviso(s) más.",
     ack: "Entendido",
   },
-  search: { hintTitle: "Busca en tu comunidad", hintBody: "Escribe un producto, servicio o comida para ver qué ofrecen tus vecinos." },
   tabs: { search: "Buscar", explore: "Explorar", favorites: "Favoritos", publish: "Publicar", messages: "Mensajes", profile: "Perfil" },
   placeholders: {
     soon: "Próximamente",
