@@ -14,6 +14,7 @@ export const listingRowSchema = z.object({
   community_id: z.uuid(),
   author_id: z.uuid(),
   category_id: z.uuid(),
+  extra_category_ids: z.array(z.uuid()).default([]),
   type: z.enum(LISTING_TYPES),
   title: z.string(),
   description: z.string().nullable(),
@@ -47,7 +48,9 @@ const base = z.object({
   tags: z.string().trim().optional().default(""),
   // alimentos
   ingredients: z.string().trim().max(500).optional().default(""),
-  allergens: z.string().trim().max(200).optional().default(""),
+  allergens: z.string().trim().max(400).optional().default(""),
+  allergenCodes: z.array(z.string()).optional().default([]),
+  allergensOther: z.string().trim().max(100).optional().default(""),
   allergensDeclared: z.boolean().optional().default(false),
   madeToOrder: z.boolean().optional().default(false),
   // servicios
@@ -72,6 +75,7 @@ export function listingFormSchema(kind: CategoryKind, currency = "CLP") {
     if (v.durationMinutes !== "" && !/^\d{1,4}$/.test(v.durationMinutes)) issue("durationMinutes", "Ingresa minutos como número");
     if (kind === "food") {
       if (v.ingredients === "") issue("ingredients", "Indica los ingredientes");
+      if (v.allergenCodes.includes("other") && v.allergensOther === "") issue("allergensOther", "Escribe cuál es el otro alérgeno");
       if (!v.allergensDeclared) issue("allergensDeclared", "Debes declarar los alérgenos (o que no tiene)");
     }
     if (v.type === "exchange" && v.exchangeFor === "") issue("exchangeFor", "Indica qué buscas a cambio");
@@ -85,6 +89,8 @@ export function toListingColumns(v: ListingFormValues, kind: CategoryKind, curre
   if (kind === "food") {
     attributes.ingredients = v.ingredients;
     attributes.allergens = v.allergens;
+    attributes.allergen_codes = v.allergenCodes;
+    attributes.allergens_other = v.allergenCodes.includes("other") ? v.allergensOther : "";
     attributes.allergens_declared = v.allergensDeclared;
     attributes.made_to_order = v.madeToOrder;
   }

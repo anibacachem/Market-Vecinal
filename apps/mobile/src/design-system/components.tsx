@@ -1,6 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { BlurView } from "expo-blur";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   ActivityIndicator, Animated, Platform, Pressable, ScrollView, Switch, Text as RNText, TextInput, View,
   type PressableProps, type StyleProp, type TextInputProps, type TextProps, type ViewStyle,
@@ -107,28 +107,31 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={fg} />
       ) : (
-        <RNText maxFontSizeMultiplier={1.4} style={{ color: fg, fontSize: textStyles.headline.size, fontWeight: "600", letterSpacing: textStyles.headline.tracking }}>{label}</RNText>
+        <RNText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.4} style={{ color: fg, fontSize: textStyles.headline.size, fontWeight: "600", letterSpacing: textStyles.headline.tracking }}>{label}</RNText>
       )}
     </PressableScale>
   );
 }
 
 /* ───────────── Campos ───────────── */
-export function TextField({ label, error, style, ...rest }: TextInputProps & { label: string; error?: string }) {
+export function TextField({ label, error, style, onFocus, onBlur, ...rest }: TextInputProps & { label: string; error?: string }) {
   const { colors, radii, spacing, textStyles } = useTheme();
+  const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: spacing.xs }}>
-      <Text variant="footnote" secondary style={{ marginLeft: spacing.xs }}>{label}</Text>
+      <Text variant="footnote" style={{ marginLeft: spacing.xs, fontWeight: "600", color: colors.textPrimary }}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colors.textSecondary}
         selectionColor={colors.primary}
         {...rest}
+        onFocus={(e) => { setFocused(true); onFocus?.(e); }}
+        onBlur={(e) => { setFocused(false); onBlur?.(e); }}
         style={[
           {
             minHeight: 50, borderRadius: radii.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-            backgroundColor: colors.surface, color: colors.textPrimary, fontSize: textStyles.body.size,
-            borderWidth: error ? 1.5 : 0, borderColor: error ? colors.error : "transparent",
+            backgroundColor: colors.background, color: colors.textPrimary, fontSize: textStyles.body.size,
+            borderWidth: focused || error ? 2 : 1, borderColor: error ? colors.error : focused ? colors.primary : colors.outline,
           },
           style,
         ]}
@@ -142,7 +145,7 @@ export function TextField({ label, error, style, ...rest }: TextInputProps & { l
 export function Card({ children, onPress }: { children: ReactNode; onPress?: () => void }) {
   const { colors, radii, spacing, isDark } = useTheme();
   const style: ViewStyle = {
-    backgroundColor: colors.surface, borderRadius: radii.xl, padding: spacing.lg, gap: spacing.sm,
+    backgroundColor: colors.surface, borderRadius: radii.xl, padding: spacing.lg, gap: spacing.md, borderWidth: 1, borderColor: colors.border,
     ...(isDark ? {} : { shadowColor: "#1D1B2E", shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 2 }),
   };
   return onPress ? <PressableScale onPress={onPress} accessibilityRole="button" style={style}>{children}</PressableScale> : <View style={style}>{children}</View>;
@@ -227,7 +230,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
       onPress={onPress}
       haptic="light"
       scaleTo={0.94}
-      style={{ minHeight: 38, justifyContent: "center", paddingHorizontal: spacing.lg, borderRadius: radii.pill, backgroundColor: selected ? colors.primary : colors.fill }}
+      style={{ minHeight: 38, justifyContent: "center", paddingHorizontal: spacing.lg, borderRadius: radii.pill, backgroundColor: selected ? colors.primary : colors.background, borderWidth: 1, borderColor: selected ? colors.primary : colors.outline }}
     >
       <Text variant="subhead" style={{ color: selected ? colors.onPrimary : colors.textPrimary, fontWeight: selected ? "700" : "500" }}>{label}</Text>
     </PressableScale>

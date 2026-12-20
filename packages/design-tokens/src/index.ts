@@ -17,6 +17,8 @@ export const lightTheme = {
   surface: palette.lilac[50],
   surfaceMuted: palette.lilac[100],
   border: palette.lilac[200],
+  /** Contorno de controles (campos, casillas): ≥ 3:1 sobre blanco (WCAG 1.4.11). */
+  outline: "#7C82B8",
   separator: "rgba(75,71,153,0.14)",
   fill: "rgba(95,91,176,0.10)",
   scrim: "rgba(20,18,40,0.38)",
@@ -41,6 +43,7 @@ export const darkTheme: Theme = {
   surface: "#1A1928",
   surfaceMuted: "#252338",
   border: "#2F2D47",
+  outline: "#7B79A8",
   separator: "rgba(220,218,255,0.14)",
   fill: "rgba(200,206,245,0.14)",
   scrim: "rgba(0,0,0,0.6)",

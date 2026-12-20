@@ -1,5 +1,19 @@
 # Changelog
 
+## [Formulario, multicategoría y lectura admin] 2026-12-20
+### Añadido
+- Selectores desplegables (hoja inferior nativa) para categoría, tipo, precio y estado; categoría con selección múltiple (hasta 3 del mismo tipo).
+- Alérgenos: lista de 14 comunes + "Otro" con texto libre, multiselección.
+- Contraste: campos con contorno visible (≥ 3:1), tarjetas con borde, chips con contorno.
+- Migración 0005 (extra_category_ids + búsqueda por categorías adicionales) y 0006 (lectura de reportes, acciones y auditoría para el panel admin).
+- 7 pruebas de BD nuevas.
+
+## [Panel admin web] 2026-12-20
+### Añadido
+- `apps/admin` (Next.js 16 + Tailwind 4 + `@supabase/ssr`): login con correo y contraseña, roles (plataforma / líder / admin de comunidad), cola de reportes con evidencia congelada y resolución vía `resolve_report`, comunidades con miembros, aprobación, revocación, roles e invitaciones (código visible una sola vez), historial de moderación. Sin `service_role`; RLS decide todo. Textos en `src/messages/es-CL.ts`, pruebas vitest de lógica pura.
+### Notas
+- Limitaciones por RLS actual (reportes para admin de plataforma sin membresía, `audit_logs` ilegible, perfiles de pendientes): ver `apps/admin/README.md`.
+
 ## [Fase 2 — chat, pedidos y moderación] 2026-12-19
 ### Añadido
 - Rediseño estilo Apple: tokens tipográficos, barra de pestañas translúcida, listas agrupadas, resortes críticamente amortiguados, hápticos puntuales, respeto de «reducir movimiento/transparencia».

@@ -1,5 +1,5 @@
 export const esCL = {
-  common: { continue: "Continuar", cancel: "Cancelar", retry: "Reintentar", loading: "Cargando…", genericError: "Algo salió mal. Intenta de nuevo." },
+  common: { done: "Listo", continue: "Continuar", cancel: "Cancelar", retry: "Reintentar", loading: "Cargando…", genericError: "Algo salió mal. Intenta de nuevo." },
   auth: {
     tagline: "Tu marketplace vecinal",
     title: "Entra a tu comunidad",
@@ -75,6 +75,16 @@ export const esCL = {
   },
   listingForm: {
     cover: "Portada",
+    categoryHelp: "Elige hasta 3 de un mismo tipo.",
+    categoryPlaceholder: "Elige una o más categorías",
+    typePlaceholder: "Elige el tipo",
+    pricingPlaceholder: "Elige cómo cobrar",
+    allergensLabel: "Alérgenos que contiene",
+    allergensPlaceholder: "Selecciona todos los que apliquen",
+    allergensNone: "Ninguno seleccionado",
+    allergenOther: "¿Cuál otro?",
+    allergensCount: "{{count}} seleccionados",
+    categoriesCount: "{{count}} categorías",
     newTitle: "Nueva publicación",
     editTitle: "Editar publicación",
     category: "Categoría",
@@ -257,6 +267,11 @@ export const esCL = {
     ],
   },
   qr: { scan: "Escanear QR", title: "Escanea el código QR", hint: "Apunta la cámara al QR de tu comunidad.", denied: "Necesitamos permiso de cámara para escanear. También puedes escribir el código.", invalid: "Ese QR no es un código de Nuva.", close: "Cerrar" },
+  allergens: {
+    gluten: "Cereales con gluten (trigo, centeno, cebada, avena)", crustaceans: "Crustáceos", eggs: "Huevo", fish: "Pescado",
+    peanuts: "Maní", soy: "Soya", milk: "Leche y lácteos (lactosa)", tree_nuts: "Frutos secos (nueces, almendras, avellanas…)",
+    celery: "Apio", mustard: "Mostaza", sesame: "Sésamo", sulfites: "Sulfitos", lupin: "Altramuz (lupino)", molluscs: "Moluscos", other: "Otro",
+  },
   appearance: { title: "Apariencia", light: "Claro", dark: "Oscuro", system: "Automático" },
   profileMenu: { orders: "Mis pedidos", listings: "Mis publicaciones", terms: "Términos y privacidad", account: "Cuenta", community: "Comunidad" },
   tabs: { explore: "Explorar", favorites: "Favoritos", publish: "Publicar", messages: "Mensajes", profile: "Perfil" },

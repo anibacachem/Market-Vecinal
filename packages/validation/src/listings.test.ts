@@ -43,4 +43,11 @@ describe("formulario de publicación", () => {
     expect(cols.stock).toBe(3);
     expect(listingFormSchema("product").safeParse({ ...ok, stock: "-1" }).success).toBe(false);
   });
+
+  it("alérgeno 'otro' exige descripción", () => {
+    const schema = listingFormSchema("food");
+    const base = { title: "Torta", type: "prepared_food", pricing: "free", ingredients: "harina", allergensDeclared: true, allergenCodes: ["other"], allergensOther: "" };
+    expect(schema.safeParse(base).success).toBe(false);
+    expect(schema.safeParse({ ...base, allergensOther: "kiwi" }).success).toBe(true);
+  });
 });

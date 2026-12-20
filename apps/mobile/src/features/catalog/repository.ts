@@ -13,7 +13,7 @@ export class CatalogError extends Error {
   }
 }
 
-const KNOWN = ["photo_required", "food_declaration_required", "invalid_state", "out_of_stock", "forbidden", "not_found", "too_many_photos"];
+const KNOWN = ["invalid_categories", "photo_required", "food_declaration_required", "invalid_state", "out_of_stock", "forbidden", "not_found", "too_many_photos"];
 function fail(message: string | undefined): never {
   const code = KNOWN.find((c) => message?.includes(c)) ?? parseBackendError(message) ?? "unknown";
   throw new CatalogError(code);
@@ -102,18 +102,18 @@ export type ListingColumns = {
   condition: string | null; stock: number | null; tags: string[]; attributes: Record<string, unknown>;
 };
 
-export async function createDraft(args: { communityId: string; authorId: string; categoryId: string } & ListingColumns): Promise<string> {
-  const { communityId, authorId, categoryId, ...cols } = args;
+export async function createDraft(args: { communityId: string; authorId: string; categoryId: string; extraCategoryIds?: string[] } & ListingColumns): Promise<string> {
+  const { communityId, authorId, categoryId, extraCategoryIds = [], ...cols } = args;
   const { data, error } = await supabase
     .from("listings")
-    .insert({ community_id: communityId, author_id: authorId, category_id: categoryId, ...cols })
+    .insert({ community_id: communityId, author_id: authorId, category_id: categoryId, extra_category_ids: extraCategoryIds, ...cols })
     .select("id").single();
   if (error) fail(error.message);
   return (data as { id: string }).id;
 }
 
-export async function updateListing(id: string, categoryId: string, cols: ListingColumns): Promise<void> {
-  const { error } = await supabase.from("listings").update({ category_id: categoryId, ...cols }).eq("id", id);
+export async function updateListing(id: string, categoryId: string, cols: ListingColumns, extraCategoryIds: string[] = []): Promise<void> {
+  const { error } = await supabase.from("listings").update({ category_id: categoryId, extra_category_ids: extraCategoryIds, ...cols }).eq("id", id);
   if (error) fail(error.message);
 }
 

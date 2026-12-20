@@ -97,11 +97,16 @@ describe("el cliente no puede escribir membresías ni privilegios", () => {
     expect(r[0].requires_approval).toBe(false); // RLS filtró la fila: 0 filas afectadas
   });
 
-  it("audit_logs, invite_attempts y platform_admins no son legibles por el cliente", async () => {
+  it("invite_attempts y platform_admins no son legibles por el cliente", async () => {
     const u = await newUser(db);
-    for (const t of ["audit_logs", "invite_attempts", "platform_admins"]) {
+    for (const t of ["invite_attempts", "platform_admins"]) {
       await expect(asUser(db, u, () => rows(`select * from public.${t}`))).rejects.toThrow(/permission denied/);
     }
+  });
+
+  it("audit_logs: un usuario común no ve ninguna fila (solo plataforma y admins; ver admin_read.rls.test.ts)", async () => {
+    const u = await newUser(db);
+    expect(await asUser(db, u, () => rows("select * from public.audit_logs"))).toHaveLength(0);
   });
 });
 

@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { allowedTypesForKind, LISTING_CONDITIONS, LISTING_PRICINGS, MAX_PHOTOS, type ListingType } from "@nuva/domain";
+import { ALLERGEN_CODES, allowedTypesForKind, formatAllergens, isAllergenCode, LISTING_CONDITIONS, LISTING_PRICINGS, MAX_PHOTOS, type ListingType } from "@nuva/domain";
 import { listingFormSchema, toListingColumns, type ListingFormInput, type ListingFormValues } from "@nuva/validation";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
@@ -9,7 +9,8 @@ import { ActivityIndicator, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
-import { Button, Card, Chip, ChipRow, GlassBackground, PressableScale, Screen, SwitchRow, Text, TextField } from "@/design-system/components";
+import { Button, Card, GlassBackground, PressableScale, Screen, SwitchRow, Text, TextField } from "@/design-system/components";
+import { SelectField } from "@/design-system/select";
 import { useTheme } from "@/design-system/theme";
 import { useSession } from "@/features/auth/SessionProvider";
 import { useCategories, useInvalidateAfterSave, useListing, useSignedUrls } from "@/features/catalog/hooks";
@@ -18,6 +19,7 @@ import * as repo from "@/features/catalog/repository";
 import { useActiveMembership } from "@/features/communities/useActiveMembership";
 
 const EMPTY: ListingFormInput = {
+  allergenCodes: [], allergensOther: "",
   title: "", description: "", type: "used", pricing: "fixed", price: "", stock: "", condition: null, tags: "",
   ingredients: "", allergens: "", allergensDeclared: false, madeToOrder: false, modality: "", schedule: "",
   durationMinutes: "", pickup: "", exchangeFor: "",
@@ -36,7 +38,9 @@ export default function ListingEditScreen() {
   const { data: existing, isLoading: loadingExisting } = useListing(id ?? "");
   const invalidate = useInvalidateAfterSave();
 
-  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [categoryIds, setCategoryIds] = useState<string[]>([]);
+  const categoryId = categoryIds[0] ?? null;
+  const extraCategoryIds = categoryIds.slice(1);
   const [local, setLocal] = useState<LocalPhoto[]>([]);
   const [removed, setRemoved] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -55,12 +59,14 @@ export default function ListingEditScreen() {
   // Cargar datos al editar.
   useEffect(() => {
     if (!existing) return;
-    setCategoryId(existing.category_id);
+    setCategoryIds([existing.category_id, ...(existing.extra_category_ids ?? [])]);
     const a = existing.attributes as Record<string, any>;
     reset({
       ...EMPTY, title: existing.title, description: existing.description ?? "", type: existing.type, pricing: existing.pricing,
       price: existing.price_amount !== null ? String(existing.price_amount) : "", stock: existing.stock !== null ? String(existing.stock) : "",
       condition: existing.condition, tags: existing.tags.join(", "), ingredients: a.ingredients ?? "", allergens: a.allergens ?? "",
+      allergenCodes: Array.isArray(a.allergen_codes) ? a.allergen_codes.filter((c: string) => isAllergenCode(c)) : (a.allergens ? ["other"] : []),
+      allergensOther: typeof a.allergens_other === "string" && a.allergens_other ? a.allergens_other : (!Array.isArray(a.allergen_codes) ? (a.allergens ?? "") : ""),
       allergensDeclared: !!a.allergens_declared, madeToOrder: !!a.made_to_order, modality: a.modality ?? "", schedule: a.schedule ?? "",
       durationMinutes: a.duration_minutes ? String(a.duration_minutes) : "", pickup: a.pickup ?? "", exchangeFor: a.exchange_for ?? "",
     });
@@ -89,9 +95,10 @@ export default function ListingEditScreen() {
     setServerError(null);
     let listingId = id ?? null;
     try {
+      values.allergens = formatAllergens(values.allergenCodes, values.allergensOther, (c) => t(`allergens.${c}`));
       const cols = toListingColumns(values, kind, currency);
-      if (listingId) await repo.updateListing(listingId, categoryId, cols);
-      else listingId = await repo.createDraft({ communityId, authorId: session.user.id, categoryId, ...cols });
+      if (listingId) await repo.updateListing(listingId, categoryId, cols, extraCategoryIds);
+      else listingId = await repo.createDraft({ communityId, authorId: session.user.id, categoryId, extraCategoryIds, ...cols });
       for (const p of removed) await repo.removeListingPhoto(p);
       let position = keptPaths.length;
       for (const p of local) await repo.uploadListingPhoto({ communityId, listingId, fileUri: p.uri, position: position++, width: p.width, height: p.height });
@@ -148,28 +155,43 @@ export default function ListingEditScreen() {
           ))}
         </ScrollView>
 
-        {label(t("listingForm.category"))}
-        <ChipRow>
-          {categories.map((c) => <Chip key={c.id} label={c.name} selected={categoryId === c.id} onPress={() => { setCategoryId(c.id); setCategoryError(false); }} />)}
-        </ChipRow>
-        {categoryError ? err(t("listingForm.chooseCategory")) : null}
+        <SelectField
+          multiple
+          max={3}
+          label={t("listingForm.category")}
+          placeholder={t("listingForm.categoryPlaceholder")}
+          doneLabel={t("common.done")}
+          error={categoryError ? t("listingForm.chooseCategory") : undefined}
+          options={categories.map((c) => ({ value: c.id, label: c.name, disabled: !!category && c.kind !== category.kind && !categoryIds.includes(c.id) }))}
+          value={categoryIds}
+          onChange={(ids) => { setCategoryIds(ids); setCategoryError(false); }}
+          summary={(labels) => (labels.length <= 2 ? labels.join(", ") : t("listingForm.categoriesCount", { count: labels.length }))}
+        />
+        <Text variant="caption" secondary style={{ marginTop: -spacing.sm }}>{t("listingForm.categoryHelp")}</Text>
 
-        {label(t("listingForm.type"))}
-        <ChipRow>
-          {allowedTypesForKind(kind).map((ty) => <Chip key={ty} label={t(`catalog.types.${ty}`)} selected={type === ty} onPress={() => setValue("type", ty, { shouldValidate: true })} />)}
-        </ChipRow>
+        <SelectField
+          label={t("listingForm.type")}
+          placeholder={t("listingForm.typePlaceholder")}
+          doneLabel={t("common.done")}
+          options={allowedTypesForKind(kind).map((ty) => ({ value: ty, label: t(`catalog.types.${ty}`) }))}
+          value={type}
+          onChange={(ty) => setValue("type", ty as ListingType, { shouldValidate: true })}
+        />
 
         <Card>
           {field("title", t("listingForm.title"), { maxLength: 80 })}
           {field("description", t("listingForm.description"), { multiline: true, numberOfLines: 4, maxLength: 2000, style: { minHeight: 96, textAlignVertical: "top" } })}
         </Card>
 
-        {label(t("listingForm.pricing"))}
-        <ChipRow>
-          {LISTING_PRICINGS.filter((p) => type !== "donation" || p === "free").map((p) => (
-            <Chip key={p} label={t(`catalog.pricings.${p}`)} selected={pricing === p} onPress={() => setValue("pricing", p, { shouldValidate: true })} />
-          ))}
-        </ChipRow>
+        <SelectField
+          label={t("listingForm.pricing")}
+          placeholder={t("listingForm.pricingPlaceholder")}
+          doneLabel={t("common.done")}
+          options={LISTING_PRICINGS.filter((p) => type !== "donation" || p === "free").map((p) => ({ value: p, label: t(`catalog.pricings.${p}`) }))}
+          value={pricing}
+          onChange={(p) => setValue("pricing", p, { shouldValidate: true })}
+          error={(errors as any).pricing?.message}
+        />
         {pricing === "fixed" || pricing === "negotiable" || kind !== "service" ? (
           <Card>
             {pricing === "fixed" || pricing === "negotiable" ? field("price", t("listingForm.price"), { keyboardType: "number-pad" }) : null}
@@ -179,10 +201,13 @@ export default function ListingEditScreen() {
 
         {type === "used" ? (
           <>
-            {label(t("listingForm.condition"))}
-            <ChipRow>
-              {LISTING_CONDITIONS.map((c) => <Chip key={c} label={t(`catalog.condition.${c}`)} selected={watch("condition") === c} onPress={() => setValue("condition", c, { shouldValidate: true })} />)}
-            </ChipRow>
+            <SelectField
+              label={t("listingForm.condition")}
+              doneLabel={t("common.done")}
+              options={LISTING_CONDITIONS.map((c) => ({ value: c, label: t(`catalog.condition.${c}`) }))}
+              value={watch("condition") ?? null}
+              onChange={(c) => setValue("condition", c, { shouldValidate: true })}
+            />
             {err((errors as any).condition?.message)}
           </>
         ) : null}
@@ -190,7 +215,28 @@ export default function ListingEditScreen() {
         {kind === "food" ? (
           <Card>
             {field("ingredients", t("listingForm.ingredients"), { multiline: true })}
-            {field("allergens", t("listingForm.allergens"))}
+            <Controller control={control} name="allergenCodes" render={({ field: f }) => (
+              <SelectField
+                multiple
+                label={t("listingForm.allergensLabel")}
+                placeholder={t("listingForm.allergensNone")}
+                doneLabel={t("common.done")}
+                options={ALLERGEN_CODES.map((c) => ({ value: c, label: t(`allergens.${c}`) }))}
+                value={(f.value ?? []) as (typeof ALLERGEN_CODES)[number][]}
+                onChange={f.onChange}
+                summary={(labels) => t("listingForm.allergensCount", { count: labels.length })}
+              />
+            )} />
+            {(watch("allergenCodes") ?? []).length > 0 ? (
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.xs }}>
+                {(watch("allergenCodes") ?? []).map((c) => (
+                  <View key={c} style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: colors.primarySoft }}>
+                    <Text variant="caption" style={{ color: colors.primary, fontWeight: "600" }}>{t(`allergens.${c}`).split(" (")[0]}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+            {(watch("allergenCodes") ?? []).includes("other") ? field("allergensOther", t("listingForm.allergenOther"), { maxLength: 100 }) : null}
             <Controller control={control} name="allergensDeclared" render={({ field: f }) => <SwitchRow label={t("listingForm.allergensDeclared")} value={!!f.value} onValueChange={f.onChange} />} />
             {err(errors.allergensDeclared?.message)}
             <Controller control={control} name="madeToOrder" render={({ field: f }) => <SwitchRow label={t("listingForm.madeToOrder")} value={!!f.value} onValueChange={f.onChange} />} />

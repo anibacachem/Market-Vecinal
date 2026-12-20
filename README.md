@@ -10,7 +10,7 @@ Hecho y **verificado con pruebas automáticas** (124 en total: BD 86 · dominio 
 - **Base de datos**: conversaciones y mensajes con Realtime, pedidos/reservas con estados y stock, calificaciones, bloqueos, reportes y acciones de moderación, todo con RLS y 58 pruebas nuevas de aislamiento y permisos.
 - **App**: bandeja de mensajes, chat, pedir/reservar, mis pedidos, calificar, reportar/bloquear, onboarding + términos, escáner QR y perfil rediseñado.
 
-**Sin verificar todavía:** las pantallas nuevas **no se han visto en un dispositivo**; las migraciones 0003 y 0004 **aún no están aplicadas** en el proyecto Supabase remoto; Realtime, cámara/QR y subida de fotos requieren prueba real. El texto de términos es de trabajo. **No implementado:** panel de moderación para líderes (admin web), Sign in with Apple/Google, notificaciones push, SMTP propio.
+**Sin verificar todavía:** las pantallas nuevas **no se han visto en un dispositivo**; las migraciones 0003 y 0004 **aún no están aplicadas** en el proyecto Supabase remoto; Realtime, cámara/QR y subida de fotos requieren prueba real. El texto de términos es de trabajo. **Admin web** (`apps/admin`, Next.js) construido y compilando, pero **sin probar con login real**. **No implementado:** Sign in with Apple/Google, notificaciones push, SMTP propio.
 
 ## Estado — Fase 0: fundaciones
 Hecho y **verificado** (se puede reproducir con los comandos de abajo):
