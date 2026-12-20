@@ -63,11 +63,8 @@ export default function ListingDetailScreen() {
   const headerOptions = useMemo(
     () => ({
       headerShown: true, title: "", headerTransparent: true, headerBackButtonDisplayMode: "minimal" as const,
-      headerRight: l ? () => (
-        <View style={{ flexDirection: "row", alignItems: "center" }}>
-          {l.author_id !== session?.user.id ? <IconButton name="ellipsis-horizontal-circle" label="Más acciones" onPress={() => openMenu(l)} /> : null}
-        </View>
-      ) : undefined,
+      // Solo se crea el botón (y su círculo de vidrio nativo) si hay acciones; en publicaciones propias no hay ninguna.
+      headerRight: l && l.author_id !== session?.user.id ? () => <IconButton name="ellipsis-horizontal-circle" label="Más acciones" onPress={() => openMenu(l)} /> : undefined,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [l, session?.user.id],

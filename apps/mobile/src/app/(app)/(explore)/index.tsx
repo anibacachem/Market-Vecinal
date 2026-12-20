@@ -32,14 +32,16 @@ export default function ExploreScreen() {
   const { reduceMotion } = useTheme();
   const [compact, setCompact] = useState(false);
   const headerH = useRef(150);
+  const base = useRef<number | null>(null); // posición de reposo (en iOS es negativa por la cabecera grande)
+  const list = useRef<FlatList>(null);
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.timing(anim, { toValue: compact ? 1 : 0, duration: reduceMotion ? 0 : 220, useNativeDriver: true }).start();
   }, [compact, anim, reduceMotion]);
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const { contentOffset, contentInset } = e.nativeEvent;
-    const y = contentOffset.y + (contentInset?.top ?? 0);
-    const past = y > headerH.current - 8;
+    const off = e.nativeEvent.contentOffset.y;
+    if (base.current === null || off < base.current) base.current = off;
+    const past = off - base.current > headerH.current - 8;
     setCompact((prev) => (prev === past ? prev : past));
   };
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
@@ -80,6 +82,7 @@ export default function ExploreScreen() {
     <>
     <Stack.Screen options={titleOptions} />
     <FlatList
+      ref={list}
       style={{ backgroundColor: colors.background, opacity: feed.isPlaceholderData ? 0.5 : 1 }}
       contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3, gap: spacing.lg, flexGrow: 1, ...centered(GRID_MAX) }}
       key={columns}
@@ -124,7 +127,7 @@ export default function ExploreScreen() {
       <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><GlassBackground /></View>
       <CompactFilters
         categories={categories} selectedId={categoryId} onSelect={setCategoryId} allLabel={t("catalog.allCategories")}
-        chips={[{ label: t("catalog.today"), selected: today, onPress: () => setToday((v) => !v) }, { label: t("wanted.title"), selected: false, onPress: () => router.push("/wanted") }]} />
+        moreLabel={t("catalog.allFilters")} onMore={() => list.current?.scrollToOffset({ offset: base.current ?? 0, animated: true })} />
     </Animated.View>
     </>
   );
