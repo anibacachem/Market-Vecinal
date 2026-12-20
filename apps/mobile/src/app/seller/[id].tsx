@@ -1,4 +1,5 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
+import { headerBlur } from "@/design-system/headerBlur";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Platform, View } from "react-native";
@@ -18,7 +19,7 @@ export default function SellerProfileScreen() {
   const { gap } = useLayout();
   const { name, rating, reviews } = useSellerProfile(id);
   const listings = useListingsByAuthor(id);
-  const headerOptions = useMemo(() => ({ headerShown: true, title: "", headerBackButtonDisplayMode: "minimal" as const, headerTransparent: Platform.OS === "ios", headerBlurEffect: "systemUltraThinMaterial" as const, headerShadowVisible: false }), []);
+  const headerOptions = useMemo(() => ({ headerShown: true, title: "", headerBackButtonDisplayMode: "minimal" as const, headerTransparent: Platform.OS === "ios", ...headerBlur, headerShadowVisible: false }), []);
   const display = name.data || t("catalog.neighbor");
   const r = rating.data;
 

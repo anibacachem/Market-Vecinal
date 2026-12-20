@@ -188,12 +188,12 @@ export function Row({ label, detail, onPress, destructive, last, right }: { labe
 
 /** Barra translúcida (material): el contenido se desplaza por debajo. Sólida si el usuario pide reducir transparencia. */
 /** Cristal fino y transparente: el mismo material que usa la cabecera nativa al desplazar. */
-export function CrystalBackground({ style }: { style?: StyleProp<ViewStyle> }) {
+export function CrystalBackground({ style, active = true }: { style?: StyleProp<ViewStyle>; active?: boolean }) {
   const { colors, reduceTransparency, isDark } = useTheme();
   if (reduceTransparency) return <View style={[{ flex: 1, backgroundColor: colors.glassSolid }, style]} />;
   // iOS 26+: Liquid Glass real del sistema. Antes de iOS 26 y en Android: desenfoque fino y transparente.
-  if (Platform.OS === "ios" && isLiquidGlassAvailable()) return <GlassView glassEffectStyle="regular" style={[{ flex: 1 }, style]} />;
-  return <BlurView intensity={25} tint={isDark ? "systemUltraThinMaterialDark" : "systemUltraThinMaterialLight"} style={[{ flex: 1 }, style]} />;
+  if (Platform.OS === "ios" && isLiquidGlassAvailable()) return <GlassView glassEffectStyle={active ? "regular" : "none"} style={[{ flex: 1 }, style]} />;
+  return <BlurView intensity={active ? 25 : 0} tint={isDark ? "systemUltraThinMaterialDark" : "systemUltraThinMaterialLight"} style={[{ flex: 1 }, style]} />;
 }
 
 export function GlassBackground({ style }: { style?: StyleProp<ViewStyle> }) {

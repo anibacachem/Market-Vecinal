@@ -1,4 +1,5 @@
 import { formatMoney } from "@nuva/domain";
+import { headerBlur } from "@/design-system/headerBlur";
 import { router, Stack } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,7 +18,7 @@ export default function MyOrdersScreen() {
   const { data = [], isLoading, isError, refetch } = useMyOrders();
   const [tab, setTab] = useState<"buyer" | "seller">("buyer");
   const headerOptions = useMemo(
-    () => ({ headerShown: true, title: t("orders.title"), headerTransparent: Platform.OS === "ios", headerBlurEffect: "systemUltraThinMaterial" as const, headerShadowVisible: false, headerLargeTitle: Platform.OS === "ios", headerLargeTitleShadowVisible: false, headerLargeStyle: { backgroundColor: "transparent" }, headerBackButtonDisplayMode: "minimal" as const, headerTintColor: colors.primary }),
+    () => ({ headerShown: true, title: t("orders.title"), headerTransparent: Platform.OS === "ios", ...headerBlur, headerShadowVisible: false, headerLargeTitle: Platform.OS === "ios", headerLargeTitleShadowVisible: false, headerLargeStyle: { backgroundColor: "transparent" }, headerBackButtonDisplayMode: "minimal" as const, headerTintColor: colors.primary }),
     [t, colors.primary],
   );
   const list = data.filter((o) => (tab === "buyer" ? o.buyer_id === me : o.seller_id === me));

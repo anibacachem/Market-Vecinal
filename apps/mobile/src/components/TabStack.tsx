@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { useMemo } from "react";
 import { Platform } from "react-native";
+import { headerBlur } from "@/design-system/headerBlur";
 import { useTheme } from "@/design-system/theme";
 
 /**
@@ -20,7 +21,7 @@ export function TabStack({ title }: { title: string }) {
       headerLargeStyle: { backgroundColor: "transparent" },
       headerLargeTitleStyle: { color: colors.textPrimary },
       headerTransparent: glass,
-      headerBlurEffect: isDark ? ("systemUltraThinMaterialDark" as const) : ("systemUltraThinMaterialLight" as const),
+      ...headerBlur,
       headerShadowVisible: false,
       headerStyle: glass ? undefined : { backgroundColor: colors.background },
       headerTintColor: colors.primary,

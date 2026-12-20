@@ -1,4 +1,5 @@
 import { router, Stack } from "expo-router";
+import { headerBlur } from "@/design-system/headerBlur";
 import { useEffect, useMemo, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -35,7 +36,7 @@ export default function NotificationsScreen() {
   const save = useSavePrefs();
   const [push, setPush] = useState<PushState>("undetermined");
   useEffect(() => { void getPushState().then(setPush); }, []);
-  const headerOptions = useMemo(() => ({ headerShown: true, title: t("notifications.title"), headerBackButtonDisplayMode: "minimal" as const, headerTransparent: Platform.OS === "ios", headerBlurEffect: "systemUltraThinMaterial" as const, headerShadowVisible: false, headerLargeTitle: Platform.OS === "ios", headerLargeTitleShadowVisible: false, headerLargeStyle: { backgroundColor: "transparent" } }), [t]);
+  const headerOptions = useMemo(() => ({ headerShown: true, title: t("notifications.title"), headerBackButtonDisplayMode: "minimal" as const, headerTransparent: Platform.OS === "ios", ...headerBlur, headerShadowVisible: false, headerLargeTitle: Platform.OS === "ios", headerLargeTitleShadowVisible: false, headerLargeStyle: { backgroundColor: "transparent" } }), [t]);
 
   const open = (n: AppNotification) => {
     if (!n.read_at) markRead.mutate(n.id);

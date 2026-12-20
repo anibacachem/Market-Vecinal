@@ -1,7 +1,7 @@
 import { Stack, router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Animated, FlatList, LayoutAnimation, Platform, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { ActivityIndicator, Animated, FlatList, Platform, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Chip, ChipRow, CrystalBackground, EmptyState, Text } from "@/design-system/components";
 import { centered, GRID_MAX, useLayout } from "@/design-system/layout";
@@ -38,11 +38,6 @@ export default function ExploreScreen() {
   const base = useRef<number | null>(null); // posición de reposo (en iOS es negativa por la cabecera grande)
   const list = useRef<FlatList>(null);
   const anim = useRef(new Animated.Value(0)).current;
-  const hdr = useRef(new Animated.Value(0)).current; // cristal bajo la cabecera nativa (mismo material que la barra reducida)
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    Animated.timing(hdr, { toValue: scrolled ? 1 : 0, duration: reduceMotion ? 0 : 180, useNativeDriver: true }).start();
-  }, [scrolled, hdr, reduceMotion]);
   useEffect(() => {
     Animated.timing(anim, { toValue: compact ? 1 : 0, duration: reduceMotion ? 0 : 220, useNativeDriver: true }).start();
   }, [compact, anim, reduceMotion]);
@@ -50,9 +45,7 @@ export default function ExploreScreen() {
     const off = e.nativeEvent.contentOffset.y;
     if (base.current === null || off < base.current) base.current = off;
     const past = off - base.current > headerH.current - 8;
-    if (past !== compactRef.current) { compactRef.current = past; if (!reduceMotion) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setCompact(past); }
-    const moved = off - base.current > 4;
-    setScrolled((prev) => (prev === moved ? prev : moved));
+    if (past !== compactRef.current) { compactRef.current = past; setCompact(past); }
   };
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
   const filtering = query !== "" || categoryId !== null || today;
@@ -62,8 +55,6 @@ export default function ExploreScreen() {
   const titleOptions = useMemo(
     () => ({
       title: communityName ?? t("tabs.explore"),
-      // iOS: la cabecera queda sin material propio; el cristal lo dibujamos nosotros para que cabecera y barra sean un solo bloque.
-      ...(Platform.OS === "ios" ? { headerBlurEffect: "none" as const } : {}),
       ...(!hasHeaderSearch ? {} : {
         headerSearchBarOptions: {
           placeholder: t("catalog.searchPlaceholder"),
@@ -132,15 +123,15 @@ export default function ExploreScreen() {
       }
       ListFooterComponent={feed.isFetchingNextPage ? <ActivityIndicator /> : undefined}
     />
-    <Animated.View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, top: 0, height: barTop + (compact ? 56 : 0), overflow: "hidden", opacity: Platform.OS === "ios" ? hdr : anim }}>
-      {/* Una sola superficie de cristal que cubre cabecera y barra reducida */}
-      <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><CrystalBackground /></View>
-      <Animated.View pointerEvents={compact ? "auto" : "none"} style={{ position: "absolute", left: 0, right: 0, top: barTop, opacity: Platform.OS === "ios" ? anim : 1 }}>
+    <View pointerEvents={compact ? "auto" : "none"} style={{ position: "absolute", left: 0, right: 0, top: barTop, height: 56, overflow: "hidden" }}>
+      {/* El cristal solo existe mientras se desplaza (el estilo "none" no dibuja nada y cambia con animación nativa) */}
+      <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><CrystalBackground active={compact} /></View>
+      <Animated.View style={{ opacity: anim }}>
         <CompactFilters
           categories={categories} selectedId={categoryId} onSelect={setCategoryId} allLabel={t("catalog.allCategories")}
           moreLabel={t("catalog.allFilters")} onMore={() => setMore(true)} />
       </Animated.View>
-    </Animated.View>
+    </View>
     <MoreFiltersPopover
       visible={more} top={barTop + 60} onClose={() => setMore(false)}
       categories={categories.slice(4)} selectedId={categoryId} onSelect={(id) => { setCategoryId(id); setMore(false); }}

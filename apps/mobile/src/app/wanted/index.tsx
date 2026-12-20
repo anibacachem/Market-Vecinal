@@ -1,4 +1,5 @@
 import { router, Stack } from "expo-router";
+import { headerBlur } from "@/design-system/headerBlur";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Platform, View } from "react-native";
@@ -15,7 +16,7 @@ export default function WantedListScreen() {
   const headerOptions = useMemo(
     () => ({
       headerShown: true, title: t("wanted.title"), headerBackButtonDisplayMode: "minimal" as const,
-      headerTransparent: Platform.OS === "ios", headerBlurEffect: "systemUltraThinMaterial" as const, headerShadowVisible: false, headerLargeTitle: Platform.OS === "ios", headerLargeTitleShadowVisible: false, headerLargeStyle: { backgroundColor: "transparent" },
+      headerTransparent: Platform.OS === "ios", ...headerBlur, headerShadowVisible: false, headerLargeTitle: Platform.OS === "ios", headerLargeTitleShadowVisible: false, headerLargeStyle: { backgroundColor: "transparent" },
       headerRight: () => <IconButton name="add-circle" label={t("wanted.create")} onPress={() => router.push("/wanted/new")} />,
     }),
     [t],

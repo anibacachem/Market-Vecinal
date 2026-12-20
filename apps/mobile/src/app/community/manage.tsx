@@ -1,4 +1,5 @@
 import { Stack, useLocalSearchParams } from "expo-router";
+import { headerBlur } from "@/design-system/headerBlur";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, Platform, View } from "react-native";
@@ -18,7 +19,7 @@ export default function ManageCommunityScreen() {
   const revoke = useRevokeMembership(communityId);
   const invite = useCreateInvite();
   const [code, setCode] = useState<string | null>(null);
-  const headerOptions = useMemo(() => ({ headerShown: true, title: t("manage.title"), headerBackButtonDisplayMode: "minimal" as const, headerTransparent: Platform.OS === "ios", headerBlurEffect: "systemUltraThinMaterial" as const, headerShadowVisible: false, headerLargeTitle: Platform.OS === "ios", headerLargeTitleShadowVisible: false, headerLargeStyle: { backgroundColor: "transparent" } }), [t]);
+  const headerOptions = useMemo(() => ({ headerShown: true, title: t("manage.title"), headerBackButtonDisplayMode: "minimal" as const, headerTransparent: Platform.OS === "ios", ...headerBlur, headerShadowVisible: false, headerLargeTitle: Platform.OS === "ios", headerLargeTitleShadowVisible: false, headerLargeStyle: { backgroundColor: "transparent" } }), [t]);
   const pending = members.filter((m) => m.status === "pending");
   const active = members.filter((m) => m.status === "active");
   const onError = () => Alert.alert(t("manage.error"));

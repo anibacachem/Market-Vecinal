@@ -1,4 +1,5 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
+import { headerBlur } from "@/design-system/headerBlur";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Alert, Platform, View } from "react-native";
@@ -24,7 +25,7 @@ export default function WantedDetailScreen() {
   const { data: mine = [] } = useMyListings();
   const [message, setMessage] = useState("");
   const [listingId, setListingId] = useState<string | null>(null);
-  const headerOptions = useMemo(() => ({ headerShown: true, title: t("wanted.title"), headerBackButtonDisplayMode: "minimal" as const, headerTransparent: Platform.OS === "ios", headerBlurEffect: "systemUltraThinMaterial" as const, headerShadowVisible: false }), [t]);
+  const headerOptions = useMemo(() => ({ headerShown: true, title: t("wanted.title"), headerBackButtonDisplayMode: "minimal" as const, headerTransparent: Platform.OS === "ios", ...headerBlur, headerShadowVisible: false }), [t]);
   const myResponse = responses.find((r) => r.responder_id === me);
   const offerable = mine.filter((l) => l.status === "active").map((l) => ({ value: l.id, label: l.title }));
   const onError = (e: unknown) => Alert.alert(t(`wanted.errors.${e instanceof WantedError ? e.code : "default"}`, { defaultValue: t("wanted.errors.default") }));
