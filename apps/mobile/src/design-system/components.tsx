@@ -79,6 +79,7 @@ export function Screen({ children, scroll = true, title }: { children: ReactNode
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"
+      automaticallyAdjustKeyboardInsets
     >
       {body}
     </ScrollView>

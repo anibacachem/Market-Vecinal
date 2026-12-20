@@ -282,7 +282,8 @@ export const esCL = {
     more: "Tienes {{count}} aviso(s) más.",
     ack: "Entendido",
   },
-  tabs: { explore: "Explorar", favorites: "Favoritos", publish: "Publicar", messages: "Mensajes", profile: "Perfil" },
+  search: { hintTitle: "Busca en tu comunidad", hintBody: "Escribe un producto, servicio o comida para ver qué ofrecen tus vecinos." },
+  tabs: { search: "Buscar", explore: "Explorar", favorites: "Favoritos", publish: "Publicar", messages: "Mensajes", profile: "Perfil" },
   placeholders: {
     soon: "Próximamente",
     explore: "Aquí verás lo que ofrecen tus vecinos hoy.",

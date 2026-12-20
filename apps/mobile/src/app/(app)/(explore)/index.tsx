@@ -1,5 +1,5 @@
-import { Stack, router } from "expo-router";
-import { useMemo, useState } from "react";
+import { router } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, View } from "react-native";
 import { Button, Chip, ChipRow, EmptyState, ScreenTitle } from "@/design-system/components";
@@ -8,7 +8,7 @@ import { useTheme } from "@/design-system/theme";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { NoticeBanner } from "@/features/notices/NoticeBanner";
 import { CategoryRail, ListingGridCard } from "@/features/catalog/components";
-import { useCategories, useDebounced, useFeed } from "@/features/catalog/hooks";
+import { useCategories, useFeed } from "@/features/catalog/hooks";
 import { useActiveMembership } from "@/features/communities/useActiveMembership";
 
 export default function ExploreScreen() {
@@ -16,30 +16,13 @@ export default function ExploreScreen() {
   const { colors, spacing } = useTheme();
   const { columns, gap } = useLayout();
   const { membership, isLoading: loadingMembership } = useActiveMembership();
-  const [text, setText] = useState("");
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [today, setToday] = useState(false);
-  const query = useDebounced(text);
   const { data: categories = [] } = useCategories();
-  const feed = useFeed({ query, categoryId, availableToday: today });
+  const feed = useFeed({ query: "", categoryId, availableToday: today });
   const pull = usePullToRefresh(feed.refetch);
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
-  const filtering = query !== "" || categoryId !== null || today;
-
-  const communityName = membership?.community?.name;
-  const headerOptions = useMemo(
-    () => ({
-      title: communityName ?? t("tabs.explore"),
-      headerSearchBarOptions: {
-        placeholder: t("catalog.searchPlaceholder"),
-        hideWhenScrolling: false,
-        autoCapitalize: "none" as const,
-        onChangeText: (e: { nativeEvent: { text: string } }) => setText(e.nativeEvent.text),
-        onCancelButtonPress: () => setText(""),
-      },
-    }),
-    [communityName, t],
-  );
+  const filtering = categoryId !== null || today;
 
   if (loadingMembership) return <View style={{ flex: 1, justifyContent: "center", backgroundColor: colors.background }}><ActivityIndicator /></View>;
 
@@ -55,7 +38,6 @@ export default function ExploreScreen() {
 
   return (
     <>
-    <Stack.Screen options={headerOptions} />
     <FlatList
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3, gap: spacing.lg, flexGrow: 1, ...centered(GRID_MAX) }}

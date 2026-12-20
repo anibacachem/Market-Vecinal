@@ -1,5 +1,8 @@
 import { NativeTabs } from "expo-router/native-tabs";
-import { Platform } from "react-native";
+import { router, useSegments } from "expo-router";
+import { Platform, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { PressableScale } from "@/design-system/components";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/design-system/theme";
 import { useInbox } from "@/features/chat/hooks";
@@ -10,7 +13,10 @@ export default function AppTabs() {
   const { colors } = useTheme();
   const { data: inbox = [] } = useInbox();
   const unread = inbox.reduce((n, c) => n + c.unread, 0);
+  const segments = useSegments() as string[];
+  const onSearch = segments.includes("(search)");
   return (
+    <View style={{ flex: 1 }}>
     <NativeTabs
       tintColor={colors.primary}
       {...(Platform.OS === "android"
@@ -38,6 +44,24 @@ export default function AppTabs() {
         <NativeTabs.Trigger.Icon sf={{ default: "person", selected: "person.fill" }} md="person" />
         <NativeTabs.Trigger.Label>{t("tabs.profile")}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+      {Platform.OS === "ios" ? (
+        <NativeTabs.Trigger name="(search)" role="search">
+          <NativeTabs.Trigger.Label>{t("tabs.search")}</NativeTabs.Trigger.Label>
+        </NativeTabs.Trigger>
+      ) : (
+        <NativeTabs.Trigger name="(search)" hidden />
+      )}
     </NativeTabs>
+    {Platform.OS === "android" && !onSearch ? (
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={t("tabs.search")}
+        onPress={() => router.navigate("/(app)/(search)")}
+        style={{ position: "absolute", right: 20, bottom: 104, width: 58, height: 58, borderRadius: 29, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center", elevation: 6, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}
+      >
+        <Ionicons name="search" size={26} color={colors.onPrimary} />
+      </PressableScale>
+    ) : null}
+    </View>
   );
 }
