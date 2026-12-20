@@ -43,7 +43,7 @@ export default function SignInScreen() {
   return (
     <Screen>
       <View style={{ alignItems: "center", gap: spacing.md, paddingTop: spacing.xxl, paddingBottom: spacing.lg }}>
-        <Image source={require("../../../assets/brand/logo.png")} style={{ width: 132, height: 171 }} contentFit="contain" accessibilityLabel="nuvi" />
+        <Image source={require("../../../assets/brand/logo.png")} style={{ width: 132, height: 171 }} contentFit="contain" accessibilityLabel="Nuva" />
         <Text secondary style={{ textAlign: "center" }}>{t("auth.tagline")}</Text>
       </View>
       <Text variant="title2">{t("auth.title")}</Text>

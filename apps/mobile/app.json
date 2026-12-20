@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "nuvi",
+    "name": "Nuva",
     "slug": "nuva",
     "scheme": "nuva",
     "version": "0.1.0",
@@ -32,7 +32,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "nuvi usa la cámara solo para escanear el QR de invitación de tu comunidad."
+          "cameraPermission": "Nuva usa la cámara solo para escanear el QR de invitación de tu comunidad."
         }
       ]
     ]

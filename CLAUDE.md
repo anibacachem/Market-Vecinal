@@ -3,7 +3,7 @@
 Contexto permanente para el desarrollo. Detalle: `docs/product/ESTUDIO_Y_ANALISIS.md` (mercado, negocio, pitch), `docs/product/FUNCIONES.md` (inventario de funciones), `docs/product/DECISIONES.md` (decisiones tomadas con el equipo).
 
 ## Producto
-Marketplace hiperlocal para comunidades residenciales (edificios, condominios, villas) en Chile, iOS + Android + panel admin web. Residentes compran, venden, regalan, intercambian y solicitan productos/servicios dentro de su comunidad privada. Una cuenta = comprador y vendedor. Pregunta guía: **"¿Qué ofrecen mis vecinos hoy?"**. Nombre de marca: **nuvi** (decidido 2026-12-19 con los assets entregados por el usuario; antes "Nuva"; el PDF origen decía NIDU, ignorar). Los identificadores técnicos (`cl.nuva.app`, scheme `nuva`, paquetes `@nuva/*`) se mantienen por ahora.
+Marketplace hiperlocal para comunidades residenciales (edificios, condominios, villas) en Chile, iOS + Android + panel admin web. Residentes compran, venden, regalan, intercambian y solicitan productos/servicios dentro de su comunidad privada. Una cuenta = comprador y vendedor. Pregunta guía: **"¿Qué ofrecen mis vecinos hoy?"**. Nombre de marca: **Nuva** (confirmado 2026-12-19 con los assets de marca entregados; el PDF origen decía NIDU, ignorar). Logo y paleta lila (#5E64A2, #E9EBF8, #C6CDF5) en `apps/mobile/assets`.
 La app descubre la oferta; WhatsApp concreta la compra (al inicio). Sin pagos ni custodia de dinero.
 
 ## Stack (decidido)
