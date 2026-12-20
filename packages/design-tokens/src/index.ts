@@ -3,7 +3,7 @@
  * se define con la identidad de marca. Los componentes usan SOLO tokens semánticos.
  */
 export const palette = {
-  lilac: { 50: "#F6F5FE", 100: "#E9EAFA", 200: "#D9DBF7", 300: "#C8CEF5", 500: "#8B88E0", 600: "#5F5BB0", 700: "#4B4799" },
+  lilac: { 50: "#F6F5FE", 100: "#E9EBF8", 200: "#D9DBF7", 300: "#C6CDF5", 500: "#8B88E0", 600: "#5E64A2", 700: "#4A5088" },
   ink: { 900: "#1D1B2E", 700: "#3D3A57", 500: "#625F7C" },
   white: "#FFFFFF",
   green: { 600: "#2A7A4B" },

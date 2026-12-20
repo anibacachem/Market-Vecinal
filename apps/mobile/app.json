@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Nuva",
+    "name": "nuvi",
     "slug": "nuva",
     "scheme": "nuva",
     "version": "0.1.0",
@@ -14,10 +14,9 @@
     "android": {
       "package": "cl.nuva.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E9EAFA",
+        "backgroundColor": "#E9EBF8",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundImage": "./assets/android-icon-background.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -33,9 +32,14 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Nuva usa la cámara solo para escanear el QR de invitación de tu comunidad."
+          "cameraPermission": "nuvi usa la cámara solo para escanear el QR de invitación de tu comunidad."
         }
       ]
-    ]
+    ],
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#E9EBF8"
+    }
   }
 }

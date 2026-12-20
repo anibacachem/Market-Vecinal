@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { emailSchema } from "@nuva/validation";
-import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -43,10 +43,7 @@ export default function SignInScreen() {
   return (
     <Screen>
       <View style={{ alignItems: "center", gap: spacing.md, paddingTop: spacing.xxl, paddingBottom: spacing.lg }}>
-        <View style={{ width: 96, height: 96, borderRadius: 28, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
-          <Ionicons name="storefront" size={46} color={colors.onPrimary} />
-        </View>
-        <Text variant="largeTitle" accessibilityRole="header" style={{ color: colors.primary }}>Nuva</Text>
+        <Image source={require("../../../assets/brand/logo.png")} style={{ width: 132, height: 171 }} contentFit="contain" accessibilityLabel="nuvi" />
         <Text secondary style={{ textAlign: "center" }}>{t("auth.tagline")}</Text>
       </View>
       <Text variant="title2">{t("auth.title")}</Text>
