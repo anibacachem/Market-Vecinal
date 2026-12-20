@@ -52,7 +52,7 @@ export default function ProfileScreen() {
     ]);
 
   return (
-    <Screen title={t("tabs.profile")}>
+    <Screen>
       <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
         <Avatar name={profile?.display_name ?? session?.user.email ?? "?"} size={56} />
         <View style={{ flex: 1 }}>

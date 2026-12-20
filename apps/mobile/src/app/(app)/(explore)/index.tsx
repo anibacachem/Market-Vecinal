@@ -1,8 +1,8 @@
-import { router } from "expo-router";
-import { useState } from "react";
+import { Stack, router } from "expo-router";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, View } from "react-native";
-import { Button, Chip, ChipRow, EmptyState, Text, TextField } from "@/design-system/components";
+import { Button, Chip, ChipRow, EmptyState } from "@/design-system/components";
 import { useTheme } from "@/design-system/theme";
 import { ListingCard } from "@/features/catalog/components";
 import { useCategories, useDebounced, useFeed } from "@/features/catalog/hooks";
@@ -21,6 +21,21 @@ export default function ExploreScreen() {
   const items = feed.data?.pages.flatMap((p) => p.items) ?? [];
   const filtering = query !== "" || categoryId !== null || today;
 
+  const communityName = membership?.community?.name;
+  const headerOptions = useMemo(
+    () => ({
+      title: communityName ?? t("tabs.explore"),
+      headerSearchBarOptions: {
+        placeholder: t("catalog.searchPlaceholder"),
+        hideWhenScrolling: false,
+        autoCapitalize: "none" as const,
+        onChangeText: (e: { nativeEvent: { text: string } }) => setText(e.nativeEvent.text),
+        onCancelButtonPress: () => setText(""),
+      },
+    }),
+    [communityName, t],
+  );
+
   if (loadingMembership) return <View style={{ flex: 1, justifyContent: "center", backgroundColor: colors.background }}><ActivityIndicator /></View>;
 
   if (!membership?.community) {
@@ -34,6 +49,8 @@ export default function ExploreScreen() {
   }
 
   return (
+    <>
+    <Stack.Screen options={headerOptions} />
     <FlatList
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3, gap: spacing.lg, flexGrow: 1 }}
@@ -47,9 +64,6 @@ export default function ExploreScreen() {
       refreshing={feed.isRefetching && !feed.isFetchingNextPage}
       ListHeaderComponent={
         <View style={{ gap: spacing.sm, paddingBottom: spacing.sm }}>
-          <Text variant="footnote" secondary style={{ textTransform: "uppercase", letterSpacing: 0.5 }}>{t("communities.active")}</Text>
-          <Text variant="largeTitle" accessibilityRole="header">{membership.community.name}</Text>
-          <TextField label={t("catalog.searchPlaceholder")} value={text} onChangeText={setText} returnKeyType="search" autoCorrect={false} />
           <ChipRow>
             <Chip label={t("catalog.today")} selected={today} onPress={() => setToday((v) => !v)} />
             <Chip label={t("catalog.allCategories")} selected={categoryId === null} onPress={() => setCategoryId(null)} />
@@ -69,5 +83,6 @@ export default function ExploreScreen() {
       }
       ListFooterComponent={feed.isFetchingNextPage ? <ActivityIndicator /> : undefined}
     />
+    </>
   );
 }

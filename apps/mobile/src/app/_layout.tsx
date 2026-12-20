@@ -1,6 +1,6 @@
 import "@/localization";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { Stack, router, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
@@ -14,6 +14,13 @@ function RootNavigator() {
   const { colors } = useTheme();
   const { ready, accepted, load } = useTerms();
   useEffect(() => { void load(); }, [load]);
+  const pathname = usePathname();
+  const needsOnboarding = !!session && !accepted;
+  // Sin ruta para "/" mientras no se aceptan los términos, el router cae en otra pantalla: lo llevamos al onboarding.
+  useEffect(() => {
+    if (ready && !loading && needsOnboarding && pathname !== "/onboarding" && pathname !== "/terms") router.replace("/onboarding");
+    if (ready && !loading && !!session && accepted && pathname === "/onboarding") router.replace("/");
+  }, [ready, loading, needsOnboarding, pathname, session, accepted]);
   if (loading || !ready) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background }}>

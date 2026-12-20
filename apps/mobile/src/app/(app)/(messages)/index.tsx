@@ -26,7 +26,6 @@ export default function MessagesScreen() {
       keyExtractor={(c) => c.id}
       onRefresh={() => void refetch()}
       refreshing={isRefetching}
-      ListHeaderComponent={<Text variant="largeTitle" accessibilityRole="header" style={{ marginBottom: spacing.sm }}>{t("chat.inboxTitle")}</Text>}
       renderItem={({ item }) => {
         const preview = item.last_kind === "system" ? t(`chat.system.${item.last_body}`, { defaultValue: "" }) : (item.last_body ?? "");
         return (

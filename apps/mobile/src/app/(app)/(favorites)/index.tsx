@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList } from "react-native";
-import { Button, EmptyState, Text } from "@/design-system/components";
+import { Button, EmptyState } from "@/design-system/components";
 import { useTheme } from "@/design-system/theme";
 import { ListingCard } from "@/features/catalog/components";
 import { useFavoriteListings } from "@/features/catalog/hooks";
@@ -14,7 +14,6 @@ export default function FavoritesScreen() {
     <FlatList
       style={{ backgroundColor: colors.background }}
       contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl * 3, gap: spacing.lg, flexGrow: 1 }}
-      ListHeaderComponent={<Text variant="largeTitle" accessibilityRole="header">{t("tabs.favorites")}</Text>}
       data={data}
       contentInsetAdjustmentBehavior="automatic"
       keyExtractor={(l) => l.id}

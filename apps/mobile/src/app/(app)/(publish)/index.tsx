@@ -32,7 +32,6 @@ export default function MyListingsScreen() {
 
   return (
     <Screen>
-      <Text variant="title">{t("mine.title")}</Text>
       <Button label={t("mine.create")} onPress={() => router.push("/listing/edit")} />
       {isLoading ? <ActivityIndicator /> : null}
       {isError ? <Button label={t("common.retry")} variant="ghost" onPress={() => void refetch()} /> : null}
