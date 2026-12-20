@@ -2,10 +2,8 @@ import { authorActions, isAvailableToday, type ListingStatus } from "@nuva/domai
 import { router } from "expo-router";
 import { useFreshOnReturn } from "@/hooks/useFreshOnReturn";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Alert, Platform, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Badge, Button, EmptyState, GlassBackground, IconButton, PressableScale, Screen, Text } from "@/design-system/components";
-import { Icon } from "@/design-system/Icon";
+import { ActivityIndicator, Alert, View } from "react-native";
+import { Badge, Button, EmptyState, IconButton, PressableScale, Screen, Text } from "@/design-system/components";
 import { useTheme } from "@/design-system/theme";
 import { ListingPhoto, usePriceLabel } from "@/features/catalog/components";
 import { useAvailableToday, useMyListings, useRenew, useSetStatus } from "@/features/catalog/hooks";
@@ -18,13 +16,12 @@ const ACTION_LABEL: Partial<Record<ListingStatus, string>> = { paused: "mine.pau
 export default function MyListingsScreen() {
   const fresh = useFreshOnReturn();
   const { t } = useTranslation();
-  const { spacing, colors } = useTheme();
+  const { spacing } = useTheme();
   const { data = [], isLoading, isError, refetch } = useMyListings();
   const price = usePriceLabel();
   const setStatus = useSetStatus();
   const renew = useRenew();
   const today = useAvailableToday();
-  const insets = useSafeAreaInsets();
 
   const onError = (e: unknown) => {
     const code = e instanceof CatalogError ? e.code : "default";
@@ -46,7 +43,6 @@ export default function MyListingsScreen() {
   };
 
   return (
-    <View style={{ flex: 1 }}>
     <Screen resetKey={fresh}>
       {isLoading ? <ActivityIndicator /> : null}
       {isError ? <Button label={t("common.retry")} variant="ghost" onPress={() => void refetch()} /> : null}
@@ -74,14 +70,5 @@ export default function MyListingsScreen() {
         </PressableScale>
       ))}
     </Screen>
-    {/* Botón flotante de cristal sobre la barra de pestañas (misma posición y estilo que el de búsqueda) */}
-    <View pointerEvents="box-none" style={{ position: "absolute", right: spacing.lg, bottom: insets.bottom + (Platform.OS === "android" ? 92 : 64) }}>
-      <PressableScale accessibilityRole="button" accessibilityLabel={t("mine.create")} haptic="light" onPress={() => router.push("/listing/edit")}
-        style={{ width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center", overflow: "hidden", borderWidth: 1, borderColor: colors.separator, shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
-        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><GlassBackground /></View>
-        <Icon name="add" size={26} color={colors.primary} />
-      </PressableScale>
-    </View>
-    </View>
   );
 }

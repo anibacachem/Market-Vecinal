@@ -30,7 +30,21 @@ export function FloatingSearch() {
   }, []);
 
   const onExplore = segments.includes("(explore)");
+  const onPublish = segments.includes("(publish)");
   const visible = onExplore || segments.includes("(favorites)");
+  // Mis publicaciones: el mismo círculo flotante, a la misma altura que la lupa, pero para crear una publicación.
+  if (onPublish) {
+    const bottomAdd = insets.bottom + (Platform.OS === "android" ? 92 : 64);
+    return (
+      <View pointerEvents="box-none" style={{ position: "absolute", right: spacing.lg, bottom: bottomAdd }}>
+        <PressableScale accessibilityRole="button" accessibilityLabel={t("mine.create")} haptic="light" onPress={() => router.push("/listing/edit")}
+          style={{ width: CIRCLE, height: CIRCLE, borderRadius: CIRCLE / 2, alignItems: "center", justifyContent: "center", overflow: "hidden", borderWidth: 1, borderColor: colors.separator, shadowColor: "#000", shadowOpacity: 0.15, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
+          <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}><GlassBackground /></View>
+          <Icon name="add" size={26} color={colors.primary} />
+        </PressableScale>
+      </View>
+    );
+  }
   if (!visible && !open) return null;
 
   const animate = () => { if (!reduceMotion) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); };
