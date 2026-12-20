@@ -190,8 +190,8 @@ export function Row({ label, detail, onPress, destructive, last, right }: { labe
 export function CrystalBackground({ style }: { style?: StyleProp<ViewStyle> }) {
   const { colors, reduceTransparency, isDark } = useTheme();
   if (reduceTransparency) return <View style={[{ flex: 1, backgroundColor: colors.glassSolid }, style]} />;
-  // Desenfoque máximo + velo del color de fondo: el contenido de atrás se insinúa pero no se distinguen "bloques" por lo que haya debajo.
-  return <BlurView intensity={100} tint={isDark ? "systemThinMaterialDark" : "systemThinMaterialLight"} style={[{ flex: 1, backgroundColor: isDark ? "rgba(18,18,24,0.55)" : "rgba(250,250,253,0.62)" }, style]} />;
+  // Máxima transparencia: material ultrafino, poco desenfoque y sin velo de color. Cabecera y barra reducida usan exactamente este cristal.
+  return <BlurView intensity={25} tint={isDark ? "systemUltraThinMaterialDark" : "systemUltraThinMaterialLight"} style={[{ flex: 1 }, style]} />;
 }
 
 export function GlassBackground({ style }: { style?: StyleProp<ViewStyle> }) {
